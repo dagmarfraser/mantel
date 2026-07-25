@@ -3,10 +3,12 @@
 A small, standalone MATLAB toolbox for the Mantel test -- a permutation-
 based test for correlation between two distance/dissimilarity matrices
 on the same set of items. Extracted and generalised from an internal
-function of the `PowerLawSimulationPreReg` project (University of
-Birmingham, School of Psychology). `mantel` itself has no connection to
-that project's power-law or kinematics work -- it's a general-purpose
-statistical test, offered here as a standalone, dependency-light utility.
+function of
+[velocity-curvature-power-law-simulation](https://github.com/dagmarfraser/velocity-curvature-power-law-simulation)
+(University of Birmingham, School of Psychology). `mantel` itself has no
+connection to that project's power-law or kinematics work -- it's a
+general-purpose statistical test, offered here as a standalone,
+dependency-light utility.
 
 **Status:** v1.0.1 (2026-07-27).
 
@@ -113,12 +115,12 @@ dependency on convenience paths added by other test setup.
 ## Origin
 
 Generalised from a private local function (`mantel_local`) in
-`src/constellationMetrics_v002.m` of `PowerLawSimulationPreReg` -- a
-narrow, 6-scalar-pipeline-value construction, extended here to accept
+`src/constellationMetrics_v002.m` of
+[velocity-curvature-power-law-simulation](https://github.com/dagmarfraser/velocity-curvature-power-law-simulation) --
+a narrow, 6-scalar-pipeline-value construction, extended here to accept
 arbitrary distance matrices or raw observations, matching the standard
 textbook Mantel test interface. See `CHANGELOG.md` for the full list of
-extraction changes. `mantel` has no dependency back on
-`PowerLawSimulationPreReg`.
+extraction changes. `mantel` has no dependency back on that project.
 
 ## License
 

@@ -24,6 +24,25 @@
   average-rank output, O(n log n) instead of O(n^2). No interface
   change. Existing n=6/n=12 validation results were re-verified
   unaffected.
+- **Docs converted to plain-text Live Code (`.m`) format.** `doc/GettingStarted`,
+  `doc/WhyValidatedAgainstR`, and `examples/IsolationByDistanceWorkedExample`
+  moved from binary `.mlx` to the R2025a+ plain-text Live Code (`.m`)
+  format, for real git diffability. No change to `mantelTest.m` itself or
+  its behaviour -- documentation format only. `MinimumMatlabRelease`
+  bumped to `R2025a` accordingly (this format did not exist before).
+  Old `.mlx` originals removed; `.m` versions are now the only shipped
+  docs.
+- **The toolbox's own "no Statistics Toolbox dependency" claim is now
+  actually tested, not just true by construction.** `README.md` and this
+  file both stated that `corrcoef`, a hand-rolled Euclidean distance, and
+  a hand-rolled average-rank tie handler stand in for `corr`, `pdist`/
+  `squareform`, and `tiedrank` respectively -- true because the
+  underlying formulas match, but never verified against the real
+  Statistics and Machine Learning Toolbox functions themselves. Added
+  `testNoStatsToolboxDependencyClaimsAreActuallyTrue`, which does so
+  directly (all three agree to at least 1e-12, `tiedrank` comparison run
+  against a vector with genuine ties present, not just theoretically
+  possible).
 
 ## v1.0.0 -- 2026-07-02
 

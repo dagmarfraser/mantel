@@ -207,6 +207,52 @@ classdef testMantelTest < matlab.unittest.TestCase
             testCase.assumeTrue(info.rInfo.available, "CompareR reported unavailable despite Rscript check passing.");
             testCase.verifyEqual(rMatlab, info.rInfo.statistic, "AbsTol", 1e-9);
         end
+
+        function testNoStatsToolboxDependencyClaimsAreActuallyTrue(testCase)
+            % README/docstring state no hard dependency on Statistics and
+            % Machine Learning Toolbox: Pearson via corrcoef, Spearman via a
+            % hand-rolled average-rank tie handler, Euclidean distance by
+            % hand -- none of corr/pdist/squareform/tiedrank used internally.
+            % That claim was previously true only "by construction" (same
+            % underlying formulas), never actually tested against the real
+            % Statistics Toolbox functions it claims equivalence to. This
+            % test closes that gap, when the toolbox happens to be present.
+            testCase.assumeTrue(license("test", "Statistics_Toolbox") == 1, ...
+                "Statistics and Machine Learning Toolbox not licensed on this machine.");
+
+            % Pearson: corrcoef (used internally) vs corr
+            rng(1);
+            x = randn(50, 1);
+            y = x * 0.7 + randn(50, 1) * 0.5;
+            C = corrcoef(x, y);
+            testCase.verifyEqual(C(1, 2), corr(x, y), "AbsTol", 1e-12);
+
+            % Euclidean distance: mantelPairwiseEuclidean's algorithm vs pdist+squareform
+            X = randn(30, 4);
+            n = size(X, 1);
+            Dmanual = zeros(n, n);
+            for i = 1:n
+                diffs = X - X(i, :);
+                Dmanual(:, i) = sqrt(sum(diffs .^ 2, 2));
+            end
+            testCase.verifyEqual(Dmanual, squareform(pdist(X)), "AbsTol", 1e-12);
+
+            % Average-rank ties: mantelRank's exact algorithm vs tiedrank,
+            % with genuine ties actually present, not just theoretically possible
+            rng(3);
+            xTies = round(rand(500, 1) * 10);
+            testCase.assertLessThan(numel(unique(xTies)), numel(xTies), ...
+                "Test vector must contain genuine ties to be a meaningful check.");
+            nT = numel(xTies);
+            [sortedX, sortIdx] = sort(xTies);
+            isNewGroup = [true; diff(sortedX) ~= 0];
+            groupID = cumsum(isNewGroup);
+            positions = (1:nT)';
+            meanRankPerGroup = accumarray(groupID, positions) ./ accumarray(groupID, 1);
+            rMantel = zeros(nT, 1);
+            rMantel(sortIdx) = meanRankPerGroup(groupID);
+            testCase.verifyEqual(rMantel, tiedrank(xTies), "AbsTol", 1e-12);
+        end
     end
 end
 

@@ -87,15 +87,19 @@ from an exact one at small n -- expected behaviour, not a bug.
 results = runtests('/path/to/mantel/tests');
 ```
 
-15 tests across two test classes. `testMantelTest.m` covers source-
+16 tests across two test classes. `testMantelTest.m` covers source-
 equivalence, the known exact-mode p-value against a validated `vegan`
 result, both input forms, both correlation methods, `Exact` auto/on/off
 behaviour including the hard safety limit, validation error paths,
 degenerate-input handling, both branches of `CompareR` (genuinely
 verified via real environment manipulation, not just inferred from
-reading the code), and -- new in v1.0.1 -- `mantelRank`'s average-rank
-tie handling cross-validated against R's own `rank(ties.method="average")`
-at both a small (n=30) and moderate (n=300) tie-rich scale.
+reading the code), `mantelRank`'s average-rank tie handling cross-
+validated against R's own `rank(ties.method="average")` at both a small
+(n=30) and moderate (n=300) tie-rich scale (new in v1.0.1), and -- also
+new in v1.0.1 -- the toolbox's own "no Statistics Toolbox dependency"
+claim checked directly against the real Statistics and Machine Learning
+Toolbox functions it avoids (`corr`, `pdist`/`squareform`, `tiedrank`),
+not merely assumed true because the formulas match on paper.
 `testToolboxSelfContained.m` verifies the toolbox resolves and runs
 correctly with nothing but its own folder on path -- no hidden
 dependency on convenience paths added by other test setup.

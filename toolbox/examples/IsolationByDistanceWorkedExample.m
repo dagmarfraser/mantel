@@ -1,6 +1,6 @@
 %[text] # Worked Example: Isolation by Distance
 %[text] A classic application of the Mantel test, from the field it originated in: testing whether genetic differentiation between populations correlates with geographic distance between them ("isolation by distance" -- populations that are geographically closer tend to be more genetically similar, because gene flow is more likely between nearby populations).
-%[text] This example also demonstrates the toolbox at a larger sample size (12 populations) than `doc/GettingStarted.mlx`'s 6-site example, where exact enumeration (12! ~ 479 million) is no longer tractable -- `Exact="auto"` correctly falls back to random-sampling permutation.
+%[text] This example also demonstrates the toolbox at a larger sample size (12 populations) than `doc/GettingStarted.m`'s 6-site example, where exact enumeration (12! ~ 479 million) is no longer tractable -- `Exact="auto"` correctly falls back to random-sampling permutation.
 %[text] ## Simulated data: 12 populations along a landscape
 %[text] Coordinates spread across a landscape; genetic distance constructed to genuinely correlate with geographic distance (simulating real gene flow limited by distance), plus realistic noise.
 rng(7);
@@ -47,14 +47,20 @@ scatter(geoDist(lowerMask), geneticDist(lowerMask), 25, "filled");
 xlabel("Geographic distance");
 ylabel("Genetic distance");
 title(sprintf("Isolation by distance\nr=%.3f, p=%.3f", mantelR, pValue));
-lsline;
+hold on;
+fitX = [min(geoDist(lowerMask)); max(geoDist(lowerMask))];
+plot(fitX, polyval(polyfit(geoDist(lowerMask), geneticDist(lowerMask), 1), fitX), "k");
+hold off;
 
 nexttile;
 scatter(geoDist(lowerMask), geneticDistNull(lowerMask), 25, "filled");
 xlabel("Geographic distance");
 ylabel("Genetic distance");
 title(sprintf("Null case\nr=%.3f, p=%.3f", mantelRNull, pValueNull));
-lsline;
+hold on;
+fitX = [min(geoDist(lowerMask)); max(geoDist(lowerMask))];
+plot(fitX, polyval(polyfit(geoDist(lowerMask), geneticDistNull(lowerMask), 1), fitX), "k");
+hold off;
 %%
 %[text] ## Reporting the result
 fprintf("\nExample reportable sentence:\n");

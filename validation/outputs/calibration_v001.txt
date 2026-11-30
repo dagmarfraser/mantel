@@ -1,0 +1,30 @@
+seed 20261130, NPerm 199 where not exact
+data         n method   tail         N | rejection rate at .01 .05 .10 .50
+continuous   6 pearson  both     10000 | 0.0103 0.0455 0.0954 0.5065
+continuous   6 pearson  greater  10000 | 0.0091 0.0517 0.1021 0.5033
+continuous   6 spearman both     10000 | 0.0079 0.0449 0.0967 0.4881
+continuous   6 spearman greater  10000 | 0.0100 0.0468 0.0951 0.4971
+continuous  10 pearson  both     20000 | 0.0095 0.0481 0.0987 0.4988
+continuous  10 pearson  greater  20000 | 0.0100 0.0481 0.0989 0.5004
+continuous  10 spearman both     20000 | 0.0092 0.0483 0.0961 0.4989
+continuous  10 spearman greater  20000 | 0.0098 0.0498 0.0997 0.4997
+continuous  30 pearson  both     20000 | 0.0095 0.0498 0.0988 0.4974
+continuous  30 pearson  greater  20000 | 0.0092 0.0471 0.0984 0.5015
+continuous  30 spearman both     20000 | 0.0097 0.0486 0.0983 0.4936
+continuous  30 spearman greater  20000 | 0.0107 0.0498 0.0977 0.4979
+binary       6 pearson  both      9362 | 0.0000 0.0000 0.0228 0.2143
+binary       6 pearson  greater   9379 | 0.0000 0.0000 0.0270 0.2210
+binary       6 spearman both      9391 | 0.0000 0.0000 0.0265 0.2183
+binary       6 spearman greater   9390 | 0.0000 0.0000 0.0251 0.2182
+binary       8 pearson  both      3923 | 0.0000 0.0061 0.0061 0.1397
+binary       8 pearson  greater   3937 | 0.0000 0.0066 0.0066 0.2786
+binary       8 spearman both      3921 | 0.0000 0.0069 0.0069 0.1380
+binary       8 spearman greater   3941 | 0.0000 0.0074 0.0074 0.2877
+binary      10 pearson  both     19910 | 0.0012 0.0138 0.0221 0.1827
+binary      10 pearson  greater  19935 | 0.0018 0.0136 0.0223 0.2063
+binary      10 spearman both     19916 | 0.0007 0.0116 0.0189 0.1747
+binary      10 spearman greater  19931 | 0.0016 0.0128 0.0214 0.2065
+binary      20 pearson  both     20000 | 0.0029 0.0168 0.0387 0.2252
+binary      20 pearson  greater  20000 | 0.0031 0.0176 0.0384 0.2529
+binary      20 spearman both     20000 | 0.0029 0.0168 0.0394 0.2235
+binary      20 spearman greater  20000 | 0.0034 0.0165 0.0379 0.2637

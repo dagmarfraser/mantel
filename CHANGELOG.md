@@ -2,6 +2,48 @@
 
 `mantel` follows semantic versioning.
 
+## v1.1.0 -- 2026-11-30
+
+### Fixed
+
+- **p-values on tied data.** Permuted statistics were compared with the
+  observed one without a floating-point tolerance, so exact ties computed
+  by a different order of summation could be missed and the p-value came
+  out too small (seen with `Method="pearson"` on integer and
+  group-membership matrices). Ties are now counted within sqrt(eps), as in
+  `vegan`.
+- **NaN and Inf input** now raise `mantelTest:NonFiniteInput`. Before,
+  Pearson returned r = NaN with p = 1/(NPerm+1), and Spearman ranked NaN
+  as a value and returned a finite result.
+- **Constant matrices** are recognised to within rounding and return NaN.
+  Before, some (for example all distances 0.3) returned a statistic near
+  zero with an arbitrary p-value.
+- **`CompareR`** reports `available = false`, with a warning, when the R
+  call fails. It uses a fresh temporary folder per call and writes full
+  precision.
+- The worked example no longer needs Statistics and Machine Learning
+  Toolbox (`lsline` removed).
+
+### Added
+
+- `Tail` option: `"both"` (default, unchanged behaviour), `"greater"`
+  (the test `vegan::mantel()` performs), `"less"`. `info.tail` and new
+  `rInfo` fields `pValueVeganGreater` and `nPermUsed`.
+- Tests for p-values, tails, bad input and `CompareR`; `validation/`
+  scripts and outputs.
+
+### Changed
+
+- `rInfo.pValue` is now R's p-value for the requested `Tail`.
+- `CompareR` is marked untested on Windows.
+
+### Corrected claims
+
+- Statements under v1.0.0 that the p-values replicate `vegan`, and that
+  `Exact="auto"` replicates vegan's enumeration threshold, were wrong:
+  `vegan` is one-tailed and with 999 permutations enumerates only up to
+  n = 6. The reported agreement held for a strongly positive example.
+
 ## v1.0.1 -- 2026-07-27
 
 - **Fixed: O(n^2) tie-handling in `mantelRank` at scale.** The average-

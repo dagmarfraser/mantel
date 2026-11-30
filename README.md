@@ -10,7 +10,16 @@ connection to that project's power-law or kinematics work -- it's a
 general-purpose statistical test, offered here as a standalone,
 dependency-light utility.
 
-**Status:** v1.0.1 (2026-07-27).
+**Status:** v1.1.0 (2026-11-30).
+
+> **Correction.** In versions up to 1.0.1, p-values could be wrong:
+> too small on tied data with `Method="pearson"`; equal to 1/(NPerm+1),
+> and so apparently significant, when the input held NaN or Inf (Spearman
+> instead ranked NaN silently and returned a result); and a number rather
+> than NaN for some constant matrices. The correlation statistic on finite
+> data was not affected. The documentation also said the p-values
+> replicated `vegan::mantel()`. They did not in general: `vegan` is
+> one-tailed (`Tail="greater"` here) and the default here is two-sided.
 
 ---
 
@@ -25,8 +34,8 @@ matrix correlation. The actual matrix-correlation Mantel test (Mantel,
 figshare rather than File Exchange, is single-author with no visible
 independent validation, and is not widely known in the MATLAB community.
 `mantel` aims to fill that gap properly: File-Exchange-hosted, clearly
-disambiguated from Mantel-Haenszel, general-purpose, and cross-validated
-against R's authoritative `vegan::mantel()` implementation.
+disambiguated from Mantel-Haenszel, general-purpose, and tested
+against R's `vegan::mantel()`.
 
 ## What's in it
 
@@ -35,9 +44,10 @@ statistic (Pearson or Spearman) and its permutation-based significance,
 either from two pre-computed distance matrices or from raw observations
 (converted via Euclidean distance). Automatically uses exact permutation
 enumeration when the sample size makes it tractable (n<=8 by default),
-giving an exact p-value rather than a random-sampling approximation.
-Optionally cross-validates against R's `vegan::mantel()`, via
-`CompareR=true`.
+giving an exact p-value rather than a random-sampling approximation. The
+test is two-sided by default; `Tail="greater"` or `Tail="less"` selects a
+one-tailed test. NaN or Inf input is an error. Optionally cross-validates
+against R's `vegan::mantel()`, via `CompareR=true`.
 
 No hard dependency on Statistics and Machine Learning Toolbox: Pearson
 correlation uses `corrcoef` (base MATLAB), Spearman is implemented via a
@@ -48,8 +58,12 @@ computes Euclidean distance directly -- none of `corr`, `pdist`,
 `CompareR` needs R (with the `vegan` package) installed and degrades
 visibly, not silently, when it isn't: a warning and a clearly-flagged
 unavailable result, never an error and never a silent skip.
+**`CompareR` is untested on Windows.**
 
 ## Installation
+
+Needs MATLAB R2025a or later (the documents use the plain-text live code
+format). No other MathWorks product is required.
 
 ```matlab
 addpath('/path/to/mantel/toolbox');
@@ -66,20 +80,30 @@ fprintf('Mantel r = %.3f, p = %.3f (n=%d, exact=%d)\n', ...
     mantelR, pValue, info.n, info.exact);
 ```
 
-See `doc/GettingStarted.m` for both input forms (distance matrix, raw
+See `doc/GettingStarted.m` for the choice of tail and both input forms (distance matrix, raw
 observations) and `examples/IsolationByDistanceWorkedExample.m` for a
 classic population-genetics application at a larger sample size.
 
 ## Validation
 
-Cross-validated against R's `vegan::mantel()`: the correlation statistic
-matched to ~1e-16 (machine precision), and the exact-enumeration p-value
-matched precisely (not just approximately) once `mantelTest`'s
-`Exact="auto"` behaviour was built to replicate `vegan`'s own automatic
-exact-enumeration threshold. See `doc/WhyValidatedAgainstR.m` for the
-full comparison, including an explanation of why a p-value computed with
-random-sampling permutation (`Exact="off"`) will legitimately differ
-from an exact one at small n -- expected behaviour, not a bug.
+Run on macOS with MATLAB R2026a, R 4.6.0 and vegan 2.7-5:
+
+- The statistic agrees with `vegan::mantel()` (Pearson and Spearman) to
+  rounding error.
+- Where both functions enumerate all relabellings (n<=6 with vegan's
+  defaults), the p-value of each `Tail` agrees with the one computed from
+  vegan's permuted statistics; `Tail="greater"` is vegan's own p-value.
+- Tied data are checked against an exact integer-arithmetic reference.
+- In a seeded simulation on independent continuous data the false-positive
+  rate at .05 is .045 to .052 (n = 6, 10, 30). On binary group matrices
+  the test is conservative.
+- The test suite is checked by breaking the code on purpose: 41 of 42
+  changes are caught, and the other (`>` for `>=`) makes no practical
+  difference given the tie tolerance.
+
+Scripts and their saved outputs are in `validation/`. Not covered: the
+behaviour of the Mantel test itself under spatial autocorrelation (see
+Legendre et al., 2015), and Windows.
 
 ## Testing
 
@@ -87,22 +111,15 @@ from an exact one at small n -- expected behaviour, not a bug.
 results = runtests('/path/to/mantel/tests');
 ```
 
-16 tests across two test classes. `testMantelTest.m` covers source-
-equivalence, the known exact-mode p-value against a validated `vegan`
-result, both input forms, both correlation methods, `Exact` auto/on/off
-behaviour including the hard safety limit, validation error paths,
-degenerate-input handling, both branches of `CompareR` (genuinely
-verified via real environment manipulation, not just inferred from
-reading the code), `mantelRank`'s average-rank tie handling cross-
-validated against R's own `rank(ties.method="average")` at both a small
-(n=30) and moderate (n=300) tie-rich scale (new in v1.0.1), and -- also
-new in v1.0.1 -- the toolbox's own "no Statistics Toolbox dependency"
-claim checked directly against the real Statistics and Machine Learning
-Toolbox functions it avoids (`corr`, `pdist`/`squareform`, `tiedrank`),
-not merely assumed true because the formulas match on paper.
-`testToolboxSelfContained.m` verifies the toolbox resolves and runs
-correctly with nothing but its own folder on path -- no hidden
-dependency on convenience paths added by other test setup.
+Three test classes. `testMantelTest.m` covers source equivalence, input
+forms, methods, `Exact` behaviour, validation errors and `CompareR`.
+`testMantelPValues.m` covers p-values for every tail on tied and
+continuous data in exact and random mode, non-finite and constant input,
+`CompareR` failure handling and live agreement with R, and that the
+function and documents need base MATLAB only.
+`testToolboxSelfContained.m` checks that the toolbox runs with only its
+own folder on the path. Tests needing R are skipped when R or `vegan` is
+absent.
 
 ## Credits
 

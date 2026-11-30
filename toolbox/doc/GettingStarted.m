@@ -33,6 +33,13 @@ fprintf("Mantel r = %.4f, p = %.4f\n", mantelR2, pValue2);
 disp(info)
 %%
 %[text] `info.exact` tells you whether exact enumeration was used; `info.nPermUsed` tells you how many permutations were actually tested (n!-1 if exact, `NPerm` if not). See `doc/WhyValidatedAgainstR.m` for why this matters and how it was validated against R's `vegan::mantel()`.
+%[text] ## One tail or two
+%[text] By default the test is two-sided: a strong negative association also gives a small p-value. If your hypothesis is that the two structures are positively associated, `Tail="greater"` gives the one-tailed test that `vegan::mantel()` performs:
+[~, pGreater] = mantelTest(geoDist, communityDiss, Tail="greater");
+fprintf("One-tailed (greater) p = %.4f\n", pGreater);
+%%
+%[text] All values must be finite. `mantelTest` stops with an error on NaN or Inf, so remove or impute incomplete items first.
+%%
 %[text] ## Optional: cross-validate against R
 %[text] If you have R and the vegan package installed, `CompareR=true` computes the same test via `vegan::mantel()` for an independent second opinion:
 [~, ~, infoChecked] = mantelTest(geoDist, communityDiss, CompareR=true);

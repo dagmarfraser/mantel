@@ -1,0 +1,40 @@
+--- doc/GettingStarted.m
+Mantel r = 0.9963, p = 0.0014 (n=6, exact=1)
+Mantel r = 0.8678, p = 0.0014
+            n: 6
+        exact: 1
+    nPermUsed: 719
+       method: "pearson"
+         tail: "both"
+        rInfo: [1×1 struct]
+
+One-tailed (greater) p = 0.0014
+R agrees: statistic gap = 3.33e-16
+
+--- doc/WhyValidatedAgainstR.m
+MATLAB statistic: 0.9073134
+R (vegan) statistic: 0.9073134
+Gap: 1.11e-16
+
+MATLAB p (Tail=greater): 0.001388889
+R (vegan) p:             0.001388889
+
+r = -1.000, two-sided p = 0.0028
+vegan one-tailed p = 1.0000
+
+MATLAB p (Exact=off, 999 random permutations): 0.001000000
+Exact used: 0, nPermUsed: 999
+
+--- examples/IsolationByDistanceWorkedExample.m
+n = 12 populations
+Exact enumeration used: 0 (12! = 479001600 permutations -- intractable, correctly falls back)
+Permutations actually used: 999
+Mantel r = 0.9611, p = 0.0010
+
+Null case: Mantel r = -0.0263, p = 0.8070
+
+Example reportable sentence:
+"Genetic distance was significantly correlated with geographic distance (Mantel r = 0.961, p = 0.001, 999 permutations, n = 12 populations)."
+
+--- README quick example
+Mantel r = 0.982, p = 0.333 (n=3, exact=1)

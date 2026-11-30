@@ -1,0 +1,81 @@
+function mutationCheck_v001(outName, only)
+%MUTATIONCHECK_V001 Break mantelTest on purpose and check that the tests notice.
+%   Each mutant is one text replacement in a temporary copy of the toolbox;
+%   the repository is not modified. Run with matlab -batch.
+arguments
+    outName (1,1) string = "mutationCheck_v001.txt"
+    only (1,:) string = strings(1, 0)   % mutant names to run; empty runs all
+end
+here = fileparts(mfilename("fullpath"));
+root = fullfile(here, "..");
+src = string(fileread(fullfile(root, "toolbox", "mantelTest.m")));
+hit = "isExtreme = abs(statPerm) >= abs(mantelR) - tieTol;";
+pv = "pValue = (nGE + 1) / (nUsed + 1);";
+M = {
+ 'one-sided under Tail=both', hit, "isExtreme = statPerm >= mantelR - tieTol;"
+ 'lower tail under Tail=both', hit, "isExtreme = statPerm <= mantelR + tieTol;"
+ 'strict > (equivalent: tolerance)', hit, "isExtreme = abs(statPerm) > abs(mantelR) - tieTol;"
+ 'no tie tolerance', "tieTol = sqrt(eps);", "tieTol = 0;"
+ 'tie tolerance 0.01', "tieTol = sqrt(eps);", "tieTol = 0.01;"
+ 'greater: tolerance sign', "isExtreme = statPerm >= mantelR - tieTol;", "isExtreme = statPerm >= mantelR + tieTol;"
+ 'less: tolerance sign', "isExtreme = statPerm <= mantelR + tieTol;", "isExtreme = statPerm <= mantelR - tieTol;"
+ 'greater and less swapped', "case ""greater""", "case ""less"""
+ 'default tail greater', "= ""both""" + newline + "    options.NPerm", "= ""greater""" + newline + "    options.NPerm"
+ 'p = nGE/nUsed', pv, "pValue = nGE / nUsed;"
+ 'p = (nGE+1)/nUsed', pv, "pValue = (nGE + 1) / nUsed;"
+ 'p = nGE/(nUsed+1)', pv, "pValue = nGE / (nUsed + 1);"
+ 'p halved', pv, "pValue = (nGE + 1) / (nUsed + 1) / 2;"
+ 'identity kept in exact set', "testPerms = allPerms(~isIdentity, :);", "testPerms = allPerms;"
+ 'random perms all identity', "testPerms(k, :) = randperm(n);", "testPerms(k, :) = 1:n;"
+ 'random perms half the items', "testPerms(k, :) = randperm(n);", "testPerms(k, :) = [randperm(floor(n/2)), floor(n/2)+1:n];"
+ 'rows only permuted', "D2perm = D2(idx, idx);", "D2perm = D2(idx, :);"
+ 'entries shuffled, not labels', "v2perm = D2perm(lowerMask);", "v2perm = v2(randperm(numel(v2)));"
+ 'diagonal in vector', "lowerMask = tril(true(n), -1);" + newline + "% The", "lowerMask = tril(true(n), 0);" + newline + "% The"
+ 'Spearman: D2 perms not ranked', "v2ForPerm = mantelRank(v2perm);", "v2ForPerm = v2perm;"
+ 'Spearman: D1 not ranked in loop', "v1ForPerm = mantelRank(v1);", "v1ForPerm = v1;"
+ 'Method ignored', "if method == ""spearman""" + newline + "    x", "if false" + newline + "    x"
+ 'ties get minimum rank', "meanRankPerGroup = accumarray(groupID, positions) ./ accumarray(groupID, 1);", "meanRankPerGroup = accumarray(groupID, positions, [], @min);"
+ 'ties unaveraged', "r(sortIdx) = meanRankPerGroup(groupID);", "r(sortIdx) = positions;"
+ 'squared Euclidean', "D(:, i) = sqrt(sum(diffs .^ 2, 2));", "D(:, i) = sum(diffs .^ 2, 2);"
+ 'Manhattan', "D(:, i) = sqrt(sum(diffs .^ 2, 2));", "D(:, i) = sum(abs(diffs), 2);"
+ 'auto cap 8 to 9', "AUTO_EXACT_CAP_N = 8;", "AUTO_EXACT_CAP_N = 9;"
+ 'hard limit 10 to 12', "HARD_EXACT_LIMIT_N = 10;", "HARD_EXACT_LIMIT_N = 12;"
+ 'NPerm ignored', "testPerms = zeros(options.NPerm, n);" + newline + "    for k = 1:options.NPerm", "testPerms = zeros(999, n);" + newline + "    for k = 1:999"
+ 'NPerm default 99', "{mustBeInteger, mustBePositive} = 999", "{mustBeInteger, mustBePositive} = 99"
+ 'symmetry check removed', "error(""mantelTest:NotSymmetric""", "fprintf(""%s%s%s"", ""mantelTest:NotSymmetric"""
+ 'finite check removed', "if ~all(isfinite(D), ""all"")", "if false"
+ 'finite check: NaN only', "if ~all(isfinite(D), ""all"")", "if any(isnan(D), ""all"")"
+ 'constant check on D1 only', "if mantelIsConstant(v1) || mantelIsConstant(v2)", "if mantelIsConstant(v1)"
+ 'constant check on D2 only', "if mantelIsConstant(v1) || mantelIsConstant(v2)", "if mantelIsConstant(v2)"
+ 'constant check exact only', "tf = max(v) - min(v) <= 16 * eps(max(abs(v)));", "tf = std(v) == 0;"
+ 'constant check too loose', "tf = max(v) - min(v) <= 16 * eps(max(abs(v)));", "tf = max(v) - min(v) <= 1e-6 * max(abs(v));"
+ 'R failure reported available', "rInfo = mantelEmptyRInfo(""R call failed: "" + string(ME.message));", "rInfo = mantelEmptyRInfo(""x""); rInfo.available = true;"
+ 'R gap forced zero', "rInfo.statisticGap = abs(statMatlab - rInfo.statistic);", "rInfo.statisticGap = 0;"
+ 'R ignores method', "mantel(D1, D2, method=""""%s"""", permutations=%d)"", method, nPerm)", "mantel(D1, D2, permutations=%d)"", nPerm)"
+ 'R p ignores tail', "rInfo.pValue = res.pvalue(1);", "rInfo.pValue = res.pvalueVeganGreater(1);"
+ 'R nperm not returned', "rInfo.nPermUsed = res.nperm(1);", "rInfo.nPermUsed = nUsedMatlab;"
+ };
+if ~isempty(only), M = M(ismember(string(M(:, 1)), only), :); end
+origPath = path;
+lines = strings(0, 1);  nSurvive = 0;
+for k = 1:size(M, 1)
+    [name, a, b] = M{k, :};
+    if count(src, a) ~= 1
+        error("mutationCheck_v001:pattern", "%s", "Pattern not found exactly once: " + name);
+    end
+    d = tempname;  mkdir(fullfile(d, "toolbox"));
+    copyfile(fullfile(root, "tests"), fullfile(d, "tests"));
+    for sub = ["doc" "examples"], copyfile(fullfile(root, "toolbox", sub), fullfile(d, "toolbox", sub)); end
+    writelines(replace(src, a, b), fullfile(d, "toolbox", "mantelTest.m"));
+    path(origPath);  clear functions %#ok<CLFUNC>
+    evalc("r = runtests(fullfile(d, ""tests""));");
+    nFail = sum([r.Failed]);
+    if nFail == 0, state = "SURVIVED";  nSurvive = nSurvive + 1; else, state = "caught"; end
+    lines(end+1) = sprintf("%-34s %-8s failed %d, incomplete %d", name, state, nFail, sum([r.Incomplete])); %#ok<AGROW>
+    disp(lines(end));
+    path(origPath);  rmdir(d, "s");
+end
+lines(end+1) = sprintf("%d mutants, %d survived", size(M, 1), nSurvive);
+disp(lines(end));
+writelines(lines, fullfile(here, "outputs", outName));
+end

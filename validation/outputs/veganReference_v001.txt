@@ -1,0 +1,109 @@
+n  5 r -0.0331 pearson  both    p 0.91667 (  119) R 0.91667 ( 119) vegan one-tailed 0.58333  both exact
+n  5 r -0.0331 pearson  greater p 0.58333 (  119) R 0.58333 ( 119) vegan one-tailed 0.58333  both exact
+n  5 r -0.0331 pearson  less    p 0.42500 (  119) R 0.42500 ( 119) vegan one-tailed 0.58333  both exact
+n  5 r -0.1515 spearman both    p 0.62500 (  119) R 0.62500 ( 119) vegan one-tailed 0.68333  both exact
+n  5 r -0.1515 spearman greater p 0.68333 (  119) R 0.68333 ( 119) vegan one-tailed 0.68333  both exact
+n  5 r -0.1515 spearman less    p 0.34167 (  119) R 0.34167 ( 119) vegan one-tailed 0.68333  both exact
+n  5 r -0.2734 pearson  both    p 0.43333 (  119) R 0.43333 ( 119) vegan one-tailed 0.77500  both exact
+n  5 r -0.2734 pearson  greater p 0.77500 (  119) R 0.77500 ( 119) vegan one-tailed 0.77500  both exact
+n  5 r -0.2734 pearson  less    p 0.23333 (  119) R 0.23333 ( 119) vegan one-tailed 0.77500  both exact
+n  5 r -0.3455 spearman both    p 0.33333 (  119) R 0.33333 ( 119) vegan one-tailed 0.84167  both exact
+n  5 r -0.3455 spearman greater p 0.84167 (  119) R 0.84167 ( 119) vegan one-tailed 0.84167  both exact
+n  5 r -0.3455 spearman less    p 0.17500 (  119) R 0.17500 ( 119) vegan one-tailed 0.84167  both exact
+n  5 r +0.4706 pearson  both    p 0.30833 (  119) R 0.30833 ( 119) vegan one-tailed 0.19167  both exact
+n  5 r +0.4706 pearson  greater p 0.19167 (  119) R 0.19167 ( 119) vegan one-tailed 0.19167  both exact
+n  5 r +0.4706 pearson  less    p 0.81667 (  119) R 0.81667 ( 119) vegan one-tailed 0.19167  both exact
+n  5 r +0.5152 spearman both    p 0.23333 (  119) R 0.23333 ( 119) vegan one-tailed 0.16667  both exact
+n  5 r +0.5152 spearman greater p 0.16667 (  119) R 0.16667 ( 119) vegan one-tailed 0.16667  both exact
+n  5 r +0.5152 spearman less    p 0.85833 (  119) R 0.85833 ( 119) vegan one-tailed 0.16667  both exact
+n  6 r -0.8168 pearson  both    p 0.00139 (  719) R 0.00139 ( 719) vegan one-tailed 1.00000  both exact
+n  6 r -0.8168 pearson  greater p 1.00000 (  719) R 1.00000 ( 719) vegan one-tailed 1.00000  both exact
+n  6 r -0.8168 pearson  less    p 0.00139 (  719) R 0.00139 ( 719) vegan one-tailed 1.00000  both exact
+n  6 r -0.8357 spearman both    p 0.00278 (  719) R 0.00278 ( 719) vegan one-tailed 0.99861  both exact
+n  6 r -0.8357 spearman greater p 0.99861 (  719) R 0.99861 ( 719) vegan one-tailed 0.99861  both exact
+n  6 r -0.8357 spearman less    p 0.00278 (  719) R 0.00278 ( 719) vegan one-tailed 0.99861  both exact
+n  6 r -0.3628 pearson  both    p 0.37639 (  719) R 0.37639 ( 719) vegan one-tailed 0.85694  both exact
+n  6 r -0.3628 pearson  greater p 0.85694 (  719) R 0.85694 ( 719) vegan one-tailed 0.85694  both exact
+n  6 r -0.3628 pearson  less    p 0.14444 (  719) R 0.14444 ( 719) vegan one-tailed 0.85694  both exact
+n  6 r -0.4071 spearman both    p 0.26806 (  719) R 0.26806 ( 719) vegan one-tailed 0.91389  both exact
+n  6 r -0.4071 spearman greater p 0.91389 (  719) R 0.91389 ( 719) vegan one-tailed 0.91389  both exact
+n  6 r -0.4071 spearman less    p 0.08889 (  719) R 0.08889 ( 719) vegan one-tailed 0.91389  both exact
+n  6 r +0.7073 pearson  both    p 0.02361 (  719) R 0.02361 ( 719) vegan one-tailed 0.00972  both exact
+n  6 r +0.7073 pearson  greater p 0.00972 (  719) R 0.00972 ( 719) vegan one-tailed 0.00972  both exact
+n  6 r +0.7073 pearson  less    p 0.99167 (  719) R 0.99167 ( 719) vegan one-tailed 0.00972  both exact
+n  6 r +0.5964 spearman both    p 0.06806 (  719) R 0.06806 ( 719) vegan one-tailed 0.03194  both exact
+n  6 r +0.5964 spearman greater p 0.03194 (  719) R 0.03194 ( 719) vegan one-tailed 0.03194  both exact
+n  6 r +0.5964 spearman less    p 0.97083 (  719) R 0.97083 ( 719) vegan one-tailed 0.03194  both exact
+n  7 r +0.0272 pearson  both    p 0.92222 ( 5039) R 0.93000 ( 999) vegan one-tailed 0.46700
+n  7 r +0.0272 pearson  greater p 0.45893 ( 5039) R 0.47600 ( 999) vegan one-tailed 0.47600
+n  7 r +0.0272 pearson  less    p 0.54127 ( 5039) R 0.55300 ( 999) vegan one-tailed 0.44800
+n  7 r +0.0195 spearman both    p 0.95139 ( 5039) R 0.94800 ( 999) vegan one-tailed 0.55200
+n  7 r +0.0195 spearman greater p 0.54683 ( 5039) R 0.57200 ( 999) vegan one-tailed 0.57200
+n  7 r +0.0195 spearman less    p 0.45516 ( 5039) R 0.44200 ( 999) vegan one-tailed 0.56200
+n  7 r +0.0752 pearson  both    p 0.72560 ( 5039) R 0.73700 ( 999) vegan one-tailed 0.35800
+n  7 r +0.0752 pearson  greater p 0.35079 ( 5039) R 0.34600 ( 999) vegan one-tailed 0.34600
+n  7 r +0.0752 pearson  less    p 0.64940 ( 5039) R 0.61600 ( 999) vegan one-tailed 0.38500
+n  7 r +0.1481 spearman both    p 0.50258 ( 5039) R 0.49200 ( 999) vegan one-tailed 0.24900
+n  7 r +0.1481 spearman greater p 0.25079 ( 5039) R 0.23200 ( 999) vegan one-tailed 0.23200
+n  7 r +0.1481 spearman less    p 0.75099 ( 5039) R 0.75100 ( 999) vegan one-tailed 0.25200
+n  7 r +0.3833 pearson  both    p 0.05655 ( 5039) R 0.05400 ( 999) vegan one-tailed 0.05300
+n  7 r +0.3833 pearson  greater p 0.05417 ( 5039) R 0.06400 ( 999) vegan one-tailed 0.06400
+n  7 r +0.3833 pearson  less    p 0.94603 ( 5039) R 0.95100 ( 999) vegan one-tailed 0.05000
+n  7 r +0.3558 spearman both    p 0.08790 ( 5039) R 0.10000 ( 999) vegan one-tailed 0.07900
+n  7 r +0.3558 spearman greater p 0.06627 ( 5039) R 0.07500 ( 999) vegan one-tailed 0.07500
+n  7 r +0.3558 spearman less    p 0.93452 ( 5039) R 0.94700 ( 999) vegan one-tailed 0.05500
+n  9 r -0.6919 pearson  both    p 0.00200 (  999) R 0.00400 ( 999) vegan one-tailed 0.99800
+n  9 r -0.6919 pearson  greater p 0.99800 (  999) R 1.00000 ( 999) vegan one-tailed 1.00000
+n  9 r -0.6919 pearson  less    p 0.00100 (  999) R 0.00200 ( 999) vegan one-tailed 0.99900
+n  9 r -0.7259 spearman both    p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 1.00000
+n  9 r -0.7259 spearman greater p 1.00000 (  999) R 0.99900 ( 999) vegan one-tailed 0.99900
+n  9 r -0.7259 spearman less    p 0.00100 (  999) R 0.00200 ( 999) vegan one-tailed 1.00000
+n  9 r -0.1594 pearson  both    p 0.51500 (  999) R 0.52700 ( 999) vegan one-tailed 0.64100
+n  9 r -0.1594 pearson  greater p 0.67700 (  999) R 0.67600 ( 999) vegan one-tailed 0.67600
+n  9 r -0.1594 pearson  less    p 0.33300 (  999) R 0.30700 ( 999) vegan one-tailed 0.69400
+n  9 r -0.1539 spearman both    p 0.51600 (  999) R 0.52800 ( 999) vegan one-tailed 0.70400
+n  9 r -0.1539 spearman greater p 0.71500 (  999) R 0.73800 ( 999) vegan one-tailed 0.73800
+n  9 r -0.1539 spearman less    p 0.29100 (  999) R 0.31200 ( 999) vegan one-tailed 0.68900
+n  9 r +0.5723 pearson  both    p 0.00300 (  999) R 0.00100 ( 999) vegan one-tailed 0.00100
+n  9 r +0.5723 pearson  greater p 0.00100 (  999) R 0.00400 ( 999) vegan one-tailed 0.00400
+n  9 r +0.5723 pearson  less    p 0.99900 (  999) R 1.00000 ( 999) vegan one-tailed 0.00100
+n  9 r +0.5794 spearman both    p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 0.00100
+n  9 r +0.5794 spearman greater p 0.00100 (  999) R 0.00400 ( 999) vegan one-tailed 0.00400
+n  9 r +0.5794 spearman less    p 0.99800 (  999) R 0.99900 ( 999) vegan one-tailed 0.00200
+n 15 r -0.3233 pearson  both    p 0.02100 (  999) R 0.01400 ( 999) vegan one-tailed 0.98800
+n 15 r -0.3233 pearson  greater p 0.98700 (  999) R 0.98100 ( 999) vegan one-tailed 0.98100
+n 15 r -0.3233 pearson  less    p 0.02200 (  999) R 0.01800 ( 999) vegan one-tailed 0.98300
+n 15 r -0.3599 spearman both    p 0.00400 (  999) R 0.00600 ( 999) vegan one-tailed 0.99500
+n 15 r -0.3599 spearman greater p 0.99500 (  999) R 0.99200 ( 999) vegan one-tailed 0.99200
+n 15 r -0.3599 spearman less    p 0.00700 (  999) R 0.00800 ( 999) vegan one-tailed 0.99300
+n 15 r +0.1164 pearson  both    p 0.47500 (  999) R 0.45000 ( 999) vegan one-tailed 0.20000
+n 15 r +0.1164 pearson  greater p 0.23800 (  999) R 0.22700 ( 999) vegan one-tailed 0.22700
+n 15 r +0.1164 pearson  less    p 0.78000 (  999) R 0.78000 ( 999) vegan one-tailed 0.22100
+n 15 r +0.1046 spearman both    p 0.49100 (  999) R 0.48000 ( 999) vegan one-tailed 0.22400
+n 15 r +0.1046 spearman greater p 0.22400 (  999) R 0.24200 ( 999) vegan one-tailed 0.24200
+n 15 r +0.1046 spearman less    p 0.78100 (  999) R 0.78500 ( 999) vegan one-tailed 0.21600
+n 15 r +0.7093 pearson  both    p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 0.00100
+n 15 r +0.7093 pearson  greater p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 0.00100
+n 15 r +0.7093 pearson  less    p 1.00000 (  999) R 1.00000 ( 999) vegan one-tailed 0.00100
+n 15 r +0.6812 spearman both    p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 0.00100
+n 15 r +0.6812 spearman greater p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 0.00100
+n 15 r +0.6812 spearman less    p 1.00000 (  999) R 1.00000 ( 999) vegan one-tailed 0.00100
+n 40 r -0.6079 pearson  both    p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 1.00000
+n 40 r -0.6079 pearson  greater p 1.00000 (  999) R 1.00000 ( 999) vegan one-tailed 1.00000
+n 40 r -0.6079 pearson  less    p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 1.00000
+n 40 r -0.5586 spearman both    p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 1.00000
+n 40 r -0.5586 spearman greater p 1.00000 (  999) R 1.00000 ( 999) vegan one-tailed 1.00000
+n 40 r -0.5586 spearman less    p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 1.00000
+n 40 r +0.1018 pearson  both    p 0.15300 (  999) R 0.14800 ( 999) vegan one-tailed 0.07600
+n 40 r +0.1018 pearson  greater p 0.08400 (  999) R 0.08500 ( 999) vegan one-tailed 0.08500
+n 40 r +0.1018 pearson  less    p 0.91500 (  999) R 0.92600 ( 999) vegan one-tailed 0.07500
+n 40 r +0.0992 spearman both    p 0.12500 (  999) R 0.12200 ( 999) vegan one-tailed 0.06100
+n 40 r +0.0992 spearman greater p 0.07000 (  999) R 0.06200 ( 999) vegan one-tailed 0.06200
+n 40 r +0.0992 spearman less    p 0.92600 (  999) R 0.93000 ( 999) vegan one-tailed 0.07100
+n 40 r +0.6611 pearson  both    p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 0.00100
+n 40 r +0.6611 pearson  greater p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 0.00100
+n 40 r +0.6611 pearson  less    p 1.00000 (  999) R 1.00000 ( 999) vegan one-tailed 0.00100
+n 40 r +0.6403 spearman both    p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 0.00100
+n 40 r +0.6403 spearman greater p 0.00100 (  999) R 0.00100 ( 999) vegan one-tailed 0.00100
+n 40 r +0.6403 spearman less    p 1.00000 (  999) R 1.00000 ( 999) vegan one-tailed 0.00100
+108 comparisons; max statistic gap 8.88e-16; 36 with both sides exact, max p gap 4.44e-16

@@ -8,13 +8,17 @@ end
 here = fileparts(mfilename("fullpath"));
 results = runtests(fullfile(here, "..", "tests"));
 t = table(string({results.Name})', [results.Passed]', [results.Failed]', [results.Incomplete]', ...
-    'VariableNames', ["test" "passed" "failed" "incomplete"]);
+    VariableNames=["test" "passed" "failed" "incomplete"]);
 txt = sprintf("MATLAB %s, %s\n(columns: passed failed incomplete)\n", version, computer);
 for k = 1:height(t)
     txt = txt + sprintf("%-90s %d %d %d\n", t.test(k), t.passed(k), t.failed(k), t.incomplete(k));
 end
-txt = txt + sprintf("PASS %d  FAIL %d  INCOMPLETE %d  of %d\n", sum(t.passed), sum(t.failed), sum(t.incomplete), height(t));
-fid = fopen(fullfile(here, "outputs", outName), "w");  fprintf(fid, "%s", txt);  fclose(fid);
-fprintf("PASS %d  FAIL %d  INCOMPLETE %d  of %d\n", sum(t.passed), sum(t.failed), sum(t.incomplete), height(t));
+summary = sprintf("PASS %d  FAIL %d  INCOMPLETE %d  of %d\n", sum(t.passed), sum(t.failed), ...
+    sum(t.incomplete), height(t));
+txt = txt + summary;
+fileId = fopen(fullfile(here, "outputs", outName), "w");
+fprintf(fileId, "%s", txt);
+fclose(fileId);
+fprintf("%s", summary);
 disp(t.test(t.failed))
 end

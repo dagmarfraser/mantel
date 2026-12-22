@@ -10,34 +10,59 @@ end
 here = fileparts(mfilename("fullpath"));
 addpath(fullfile(here, "..", "toolbox"));
 seed = 20261130;
-sc = {"continuous", 6, 10000; "continuous", 10, 20000; "continuous", 30, 20000; ...
-      "binary", 6, 10000; "binary", 8, 4000; "binary", 10, 20000; "binary", 20, 20000};
-lines = sprintf("seed %d, NPerm 199 where not exact\n%-10s %3s %-8s %-7s %6s | rejection rate at .01 .05 .10 .50", ...
-    seed, "data", "n", "method", "tail", "N");
+nPerm = 199;
+% Scenarios: kind of data, number of items, number of simulations.
+scenarios = {
+    "continuous", 6, 10000
+    "continuous", 10, 20000
+    "continuous", 30, 20000
+    "binary", 6, 10000
+    "binary", 8, 4000
+    "binary", 10, 20000
+    "binary", 20, 20000
+    };
+alphas = [0.01 0.05 0.10 0.50];
+
+lines = sprintf("seed %d, NPerm %d where not exact\n%-10s %3s %-8s %-7s %6s | rejection rate at .01 .05 .10 .50", ...
+    seed, nPerm, "data", "n", "method", "tail", "N");
 disp(lines)
-s = 0;
-for c = 1:size(sc, 1)
-    [kind, n, N] = sc{c, :};
-    for m = ["pearson" "spearman"]
-        for tl = ["both" "greater"]
-            s = s + 1;  P = NaN(N, 1);
-            parfor i = 1:N
-                st = RandStream("Threefry", "Seed", seed);  st.Substream = (s - 1) * 100000 + i;
-                RandStream.setGlobalStream(st);
-                if kind == "continuous"
-                    X = randn(n, 2);  Y = randn(n, 2);
-                    [~, P(i)] = mantelTest(X, Y, InputType="observations", Method=m, Tail=tl, NPerm=199);
-                else
-                    g = randi(2, n, 1);  h = randi(2, n, 1);
-                    [~, P(i)] = mantelTest(double(g ~= g.'), double(h ~= h.'), Method=m, Tail=tl, NPerm=199);
-                end
+cellIndex = 0;
+for c = 1:size(scenarios, 1)
+    [kind, n, nSim] = scenarios{c, :};
+    for method = ["pearson" "spearman"]
+        for tail = ["both" "greater"]
+            % Substream (cellIndex - 1)*100000 + i belongs to simulation i of this cell.
+            cellIndex = cellIndex + 1;
+            P = NaN(nSim, 1);
+            parfor i = 1:nSim
+                stream = RandStream("Threefry", "Seed", seed);
+                stream.Substream = (cellIndex - 1) * 100000 + i;
+                RandStream.setGlobalStream(stream);
+                P(i) = nullPValue(kind, n, method, tail, nPerm);
             end
             P = P(isfinite(P));
-            line = sprintf("%-10s %3d %-8s %-7s %6d | %.4f %.4f %.4f %.4f", kind, n, m, tl, numel(P), ...
-                mean(P <= .01 + 1e-12), mean(P <= .05 + 1e-12), mean(P <= .10 + 1e-12), mean(P <= .50 + 1e-12));
-            disp(line);  lines = lines + newline + line;
+            % The small tolerance counts p-values that equal alpha up to rounding as rejections.
+            rejectionRates = mean(P <= alphas + 1e-12, 1);
+            line = sprintf("%-10s %3d %-8s %-7s %6d | %.4f %.4f %.4f %.4f", kind, n, method, tail, ...
+                numel(P), rejectionRates);
+            disp(line);
+            lines = lines + newline + line;
         end
     end
 end
 writelines(lines, fullfile(here, "outputs", outName));
+end
+
+function p = nullPValue(kind, n, method, tail, nPerm)
+% One Mantel p-value for two independent sets of n items, drawn from the global stream.
+if kind == "continuous"
+    X = randn(n, 2);
+    Y = randn(n, 2);
+    [~, p] = mantelTest(X, Y, InputType="observations", Method=method, Tail=tail, NPerm=nPerm);
+else
+    % Binary: two random two-group labellings; distance 1 between items in different groups.
+    g = randi(2, n, 1);
+    h = randi(2, n, 1);
+    [~, p] = mantelTest(double(g ~= g.'), double(h ~= h.'), Method=method, Tail=tail, NPerm=nPerm);
+end
 end

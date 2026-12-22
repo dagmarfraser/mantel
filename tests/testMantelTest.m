@@ -115,7 +115,9 @@ classdef testMantelTest < matlab.unittest.TestCase
             testCase.verifyError(@() mantelTest([1 2; 2 1], [1 2; 2 1]), "mantelTest:NonzeroDiagonal");
             testCase.verifyError(@() mantelTest(ones(2, 3), ones(2, 3)), "mantelTest:NotSquare");
             testCase.verifyError(@() mantelTest([0 1; 2 0], [0 1; 1 0]), "mantelTest:NotSymmetric");
-            D1 = zeros(6); D1(1, 2) = 1; D1(2, 1) = 1;
+            D1 = zeros(6);
+            D1(1, 2) = 1;
+            D1(2, 1) = 1;
             testCase.verifyError(@() mantelTest(D1, D1(1:5, 1:5)), "mantelTest:SizeMismatch");
             testCase.verifyError(@() mantelTest(zeros(2), zeros(2)), "mantelTest:TooFewItems");
         end

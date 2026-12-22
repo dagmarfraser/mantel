@@ -1,30 +1,44 @@
-seed 20261130, NPerm 199 where not exact
+master 20261130, NPerm 199 where not exact
 data         n method   tail         N | rejection rate at .01 .05 .10 .50
-continuous   6 pearson  both     10000 | 0.0103 0.0455 0.0954 0.5065
-continuous   6 pearson  greater  10000 | 0.0091 0.0517 0.1021 0.5033
-continuous   6 spearman both     10000 | 0.0079 0.0449 0.0967 0.4881
-continuous   6 spearman greater  10000 | 0.0100 0.0468 0.0951 0.4971
-continuous  10 pearson  both     20000 | 0.0095 0.0481 0.0987 0.4988
-continuous  10 pearson  greater  20000 | 0.0100 0.0481 0.0989 0.5004
-continuous  10 spearman both     20000 | 0.0092 0.0483 0.0961 0.4989
-continuous  10 spearman greater  20000 | 0.0098 0.0498 0.0997 0.4997
-continuous  30 pearson  both     20000 | 0.0095 0.0498 0.0988 0.4974
-continuous  30 pearson  greater  20000 | 0.0092 0.0471 0.0984 0.5015
-continuous  30 spearman both     20000 | 0.0097 0.0486 0.0983 0.4936
-continuous  30 spearman greater  20000 | 0.0107 0.0498 0.0977 0.4979
-binary       6 pearson  both      9362 | 0.0000 0.0000 0.0228 0.2143
-binary       6 pearson  greater   9379 | 0.0000 0.0000 0.0270 0.2210
-binary       6 spearman both      9391 | 0.0000 0.0000 0.0265 0.2183
-binary       6 spearman greater   9390 | 0.0000 0.0000 0.0251 0.2182
-binary       8 pearson  both      3923 | 0.0000 0.0061 0.0061 0.1397
-binary       8 pearson  greater   3937 | 0.0000 0.0066 0.0066 0.2786
-binary       8 spearman both      3921 | 0.0000 0.0069 0.0069 0.1380
-binary       8 spearman greater   3941 | 0.0000 0.0074 0.0074 0.2877
-binary      10 pearson  both     19910 | 0.0012 0.0138 0.0221 0.1827
-binary      10 pearson  greater  19935 | 0.0018 0.0136 0.0223 0.2063
-binary      10 spearman both     19916 | 0.0007 0.0116 0.0189 0.1747
-binary      10 spearman greater  19931 | 0.0016 0.0128 0.0214 0.2065
-binary      20 pearson  both     20000 | 0.0029 0.0168 0.0387 0.2252
-binary      20 pearson  greater  20000 | 0.0031 0.0176 0.0384 0.2529
-binary      20 spearman both     20000 | 0.0029 0.0168 0.0394 0.2235
-binary      20 spearman greater  20000 | 0.0034 0.0165 0.0379 0.2637
+continuous   6 pearson  both     10000 | 0.0104 0.0510 0.0950 0.4972
+continuous   6 pearson  greater  10000 | 0.0087 0.0472 0.0979 0.5018
+continuous   6 spearman both     10000 | 0.0088 0.0500 0.0992 0.5023
+continuous   6 spearman greater  10000 | 0.0091 0.0489 0.0973 0.5088
+continuous  10 pearson  both     20000 | 0.0097 0.0495 0.0999 0.4994
+continuous  10 pearson  greater  20000 | 0.0098 0.0500 0.0957 0.4956
+continuous  10 spearman both     20000 | 0.0087 0.0487 0.0950 0.4985
+continuous  10 spearman greater  20000 | 0.0107 0.0486 0.0964 0.5020
+continuous  30 pearson  both     20000 | 0.0100 0.0484 0.0996 0.4968
+continuous  30 pearson  greater  20000 | 0.0105 0.0519 0.1003 0.4994
+continuous  30 spearman both     20000 | 0.0094 0.0473 0.0971 0.4999
+continuous  30 spearman greater  20000 | 0.0095 0.0503 0.1009 0.5026
+binary       6 pearson  both      9372 | 0.0000 0.0000 0.0262 0.2219
+binary       6 pearson  greater   9365 | 0.0000 0.0000 0.0263 0.2270
+binary       6 spearman both      9404 | 0.0000 0.0000 0.0254 0.2239
+binary       6 spearman greater   9308 | 0.0000 0.0000 0.0239 0.2049
+binary       8 pearson  both      3924 | 0.0000 0.0074 0.0074 0.1491
+binary       8 pearson  greater   3932 | 0.0000 0.0079 0.0079 0.2764
+binary       8 spearman both      3936 | 0.0000 0.0069 0.0069 0.1402
+binary       8 spearman greater   3947 | 0.0000 0.0081 0.0081 0.2789
+binary      10 pearson  both     19932 | 0.0008 0.0120 0.0193 0.1744
+binary      10 pearson  greater  19920 | 0.0011 0.0130 0.0214 0.2041
+binary      10 spearman both     19926 | 0.0011 0.0129 0.0210 0.1787
+binary      10 spearman greater  19935 | 0.0009 0.0146 0.0231 0.2164
+binary      20 pearson  both     20000 | 0.0026 0.0180 0.0416 0.2278
+binary      20 pearson  greater  20000 | 0.0032 0.0180 0.0401 0.2640
+binary      20 spearman both     20000 | 0.0030 0.0163 0.0392 0.2230
+binary      20 spearman greater  20000 | 0.0034 0.0175 0.0402 0.2569
+master 1729 against 20261130: 108 of 112 rejection rates agree within 2 SE; largest gap 0.0211
+  differs: binary n=20 pearson both alpha 0.01: 0.0039 against 0.0026
+  differs: binary n=6 spearman greater alpha 0.10: 0.0288 against 0.0239
+  differs: binary n=6 spearman greater alpha 0.50: 0.2260 against 0.2049
+  differs: binary n=10 spearman greater alpha 0.50: 0.2080 against 0.2164
+master 271828 against 20261130: 104 of 112 rejection rates agree within 2 SE; largest gap 0.0149
+  differs: continuous n=6 pearson both alpha 0.05: 0.0438 against 0.0510
+  differs: binary n=20 pearson greater alpha 0.05: 0.0153 against 0.0180
+  differs: continuous n=10 pearson greater alpha 0.10: 0.1017 against 0.0957
+  differs: continuous n=10 spearman greater alpha 0.10: 0.1023 against 0.0964
+  differs: binary n=20 spearman greater alpha 0.10: 0.0356 against 0.0402
+  differs: binary n=6 spearman greater alpha 0.50: 0.2198 against 0.2049
+  differs: binary n=10 spearman greater alpha 0.50: 0.2068 against 0.2164
+  differs: binary n=20 spearman both alpha 0.50: 0.2330 against 0.2230

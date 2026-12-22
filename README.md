@@ -95,8 +95,10 @@ Run on macOS with MATLAB R2026a, R 4.6.0 and vegan 2.7-5:
   vegan's permuted statistics; `Tail="greater"` is vegan's own p-value.
 - Tied data are checked against an exact integer-arithmetic reference.
 - In a seeded simulation on independent continuous data the false-positive
-  rate at .05 is .045 to .052 (n = 6, 10, 30). On binary group matrices
-  the test is conservative.
+  rate at .05 is .047 to .052 (n = 6, 10, 30; first of three master
+  seeds). Over all cells and levels, 108 and 104 of the 112 rejection rates
+  of the other two seeds agree with the first within two standard errors;
+  one of theirs is .044. On binary group matrices the test is conservative.
 - The test suite is checked by breaking the code on purpose: 41 of 42
   changes are caught, and the other (`>` for `>=`) makes no practical
   difference given the tie tolerance.

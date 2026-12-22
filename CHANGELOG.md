@@ -11,6 +11,11 @@
   `mutationCheck_v001.m`, `oldVersusNew_v001.m`, `runDocs_v001.m`, `runSuite_v001.m`, `veganReference_v001.m` (now
   without `_v001`); outputs `*_v001.txt` likewise, and `documents_v110.txt`, `suite_v110.txt`, `suite_v110_noR.txt`
   are now `documents.txt`, `suite.txt`, `suiteNoR.txt`. The v1.1.0 files are at tag `v1.1.0`.
+- `validation/calibration.m` follows the seed practice: one block of substreams per cell, numbered from the cell's
+  identity, three master seeds (20261130, 1729, 271828), a manifest, and a check of the other seeds against the first.
+  Its numbers move within Monte Carlo error: on continuous data the false-positive rate at .05 is .047 to .052 (was
+  .045 to .052). 108 and 104 of 112 rejection rates of the other two seeds agree with the first within two standard
+  errors, with a largest gap of 0.021; by chance about 5 of 112 would fall outside.
 
 ## v1.1.0 -- 2026-11-30
 

@@ -1,11 +1,11 @@
-function calibration_v001(outName)
-%CALIBRATION_V001 False-positive rate of mantelTest on independent data.
+function calibration(outName)
+%CALIBRATION False-positive rate of mantelTest on independent data.
 %   Two independent sets of items, so the null hypothesis is true. Each
 %   simulation has its own Threefry substream. Needs Parallel Computing
 %   Toolbox for speed only (parfor runs serially without it). Items are
 %   independent: this says nothing about spatially autocorrelated data.
 arguments
-    outName (1,1) string = "calibration_v001.txt"
+    outName (1,1) string = "calibration.txt"
 end
 here = fileparts(mfilename("fullpath"));
 addpath(fullfile(here, "..", "toolbox"));

@@ -1,5 +1,5 @@
-function out = buildToolbox_v001(version)
-%BUILDTOOLBOX_V001 Package toolbox/ as release/Mantel Test Toolbox.mltbx (saved build script).
+function out = buildToolbox(version)
+%BUILDTOOLBOX Package toolbox/ as release/Mantel Test Toolbox.mltbx (saved build script).
 %   Same GUID as v1.0.x, minimum release R2025a. The .mltbx is ignored by
 %   git; attach it to the GitHub Release.
 arguments

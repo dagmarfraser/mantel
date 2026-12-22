@@ -2,6 +2,16 @@
 
 `mantel` follows semantic versioning.
 
+## Unreleased
+
+### Changed
+
+- Files in `release/` and `validation/` have plain names, edited in place; git keeps earlier versions. Old names, as
+  used up to v1.1.0: `release/buildToolbox_v001.m`, `release/installCheck_v001.m`, `validation/calibration_v001.m`,
+  `mutationCheck_v001.m`, `oldVersusNew_v001.m`, `runDocs_v001.m`, `runSuite_v001.m`, `veganReference_v001.m` (now
+  without `_v001`); outputs `*_v001.txt` likewise, and `documents_v110.txt`, `suite_v110.txt`, `suite_v110_noR.txt`
+  are now `documents.txt`, `suite.txt`, `suiteNoR.txt`. The v1.1.0 files are at tag `v1.1.0`.
+
 ## v1.1.0 -- 2026-11-30
 
 ### Fixed
@@ -158,6 +168,6 @@ genetics application at n=12, deliberately larger than the validation
 example's n=6 to also demonstrate the random-sampling fallback when
 exact enumeration is intractable), and a 12-test suite.
 
-See `docs/README_MakingToolboxes_v001.md` (in the parent
+See `docs/README_MakingToolboxes_v002.md` (in the parent
 `PowerLawSimulationPreReg` project) for the general lessons this
 extraction drew on, from building `fractalnoise` and `concordance` first.

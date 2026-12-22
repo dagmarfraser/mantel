@@ -1,18 +1,18 @@
-function oldVersusNew_v001(outName)
-%OLDVERSUSNEW_V001 The v1.0.1 defects, shown on v1.0.1 (commit 905e569, from git) and on the current code.
+function oldVersusNew(outName)
+%OLDVERSUSNEW The v1.0.1 defects, shown on v1.0.1 (commit 905e569, from git) and on the current code.
 %   Run with matlab -batch; needs git for the old version.
 arguments
-    outName (1,1) string = "oldVersusNew_v001.txt"
+    outName (1,1) string = "oldVersusNew.txt"
 end
 here = fileparts(mfilename("fullpath"));
 oldDir = tempname;  mkdir(oldDir);  tidy = onCleanup(@() rmdir(oldDir, "s"));
 [st, msg] = system(sprintf('git -C "%s" show 905e569:toolbox/mantelTest.m > "%s"', fullfile(here, ".."), fullfile(oldDir, "mantelTest.m")));
-if st ~= 0, error("oldVersusNew_v001:git", "%s", msg); end
+if st ~= 0, error("oldVersusNew:git", "%s", msg); end
 dirs = {"v1.0.1", oldDir; "current", fullfile(here, "..", "toolbox")};
 lines = strings(0, 1);
 for v = 1:2
     addpath(dirs{v, 2});  clear mantelTest
-    if ~startsWith(which("mantelTest"), dirs{v, 2}) && v == 1, error("oldVersusNew_v001:path", "Wrong mantelTest on path."); end
+    if ~startsWith(which("mantelTest"), dirs{v, 2}) && v == 1, error("oldVersusNew:path", "Wrong mantelTest on path."); end
     lines(end+1) = "=== " + dirs{v, 1}; %#ok<AGROW>
     % 1. Tied data, n = 6, Pearson: exact p against integer arithmetic
     rng(5, "twister");  n = 6;  P = perms(1:n);  M = tril(true(n), -1);  m = nnz(M);

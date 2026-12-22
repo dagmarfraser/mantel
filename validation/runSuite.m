@@ -1,5 +1,5 @@
-function results = runSuite_v001(outName)
-%RUNSUITE_V001 Run the whole test suite and save the per-test table.
+function results = runSuite(outName)
+%RUNSUITE Run the whole test suite and save the per-test table.
 %   Run with matlab -batch from a fresh session: testToolboxSelfContained
 %   resets the path.
 arguments

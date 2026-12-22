@@ -1,9 +1,9 @@
-function mutationCheck_v001(outName, only)
-%MUTATIONCHECK_V001 Break mantelTest on purpose and check that the tests notice.
+function mutationCheck(outName, only)
+%MUTATIONCHECK Break mantelTest on purpose and check that the tests notice.
 %   Each mutant is one text replacement in a temporary copy of the toolbox;
 %   the repository is not modified. Run with matlab -batch.
 arguments
-    outName (1,1) string = "mutationCheck_v001.txt"
+    outName (1,1) string = "mutationCheck.txt"
     only (1,:) string = strings(1, 0)   % mutant names to run; empty runs all
 end
 here = fileparts(mfilename("fullpath"));
@@ -61,7 +61,7 @@ lines = strings(0, 1);  nSurvive = 0;
 for k = 1:size(M, 1)
     [name, a, b] = M{k, :};
     if count(src, a) ~= 1
-        error("mutationCheck_v001:pattern", "%s", "Pattern not found exactly once: " + name);
+        error("mutationCheck:pattern", "%s", "Pattern not found exactly once: " + name);
     end
     d = tempname;  mkdir(fullfile(d, "toolbox"));
     copyfile(fullfile(root, "tests"), fullfile(d, "tests"));

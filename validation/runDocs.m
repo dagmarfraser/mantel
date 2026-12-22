@@ -1,5 +1,5 @@
-function runDocs_v001(outName)
-%RUNDOCS_V001 Run the three shipped documents and the README quick start; save the console output.
+function runDocs(outName)
+%RUNDOCS Run the three shipped documents and the README quick start; save the console output.
 arguments
     outName (1,1) string = "documents.txt"
 end

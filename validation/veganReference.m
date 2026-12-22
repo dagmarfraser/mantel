@@ -1,9 +1,9 @@
-function veganReference_v001(outName)
-%VEGANREFERENCE_V001 mantelTest against vegan::mantel over sizes, methods and tails.
+function veganReference(outName)
+%VEGANREFERENCE mantelTest against vegan::mantel over sizes, methods and tails.
 %   Needs Rscript and vegan. Exact p-values are comparable where both sides
 %   enumerate (n <= 6 with 999 permutations).
 arguments
-    outName (1,1) string = "veganReference_v001.txt"
+    outName (1,1) string = "veganReference.txt"
 end
 here = fileparts(mfilename("fullpath"));
 addpath(fullfile(here, "..", "toolbox"));
@@ -20,7 +20,7 @@ for n = [5 6 7 9 15 40]
             for tl = ["both" "greater" "less"]
                 [r, p, info] = mantelTest(A, B, Method=m, Tail=tl, NPerm=999, CompareR=true);
                 R = info.rInfo;
-                if ~R.available, error("veganReference_v001:noR", "%s", R.message); end
+                if ~R.available, error("veganReference:noR", "%s", R.message); end
                 bothExact = info.exact && R.nPermUsed == factorial(n) - 1;
                 gapR(end+1) = R.statisticGap; %#ok<AGROW>
                 if bothExact, gapP(end+1) = abs(p - R.pValue); end %#ok<AGROW>

@@ -1,5 +1,5 @@
-function installCheck_v001(version)
-%INSTALLCHECK_V001 Install the built .mltbx, test the installed copy, uninstall.
+function installCheck(version)
+%INSTALLCHECK Install the built .mltbx, test the installed copy, uninstall.
 %   Refuses to run if the toolbox is already installed.
 arguments, version (1,1) string = "1.1.0", end
 root = fileparts(fileparts(mfilename('fullpath')));

@@ -10,7 +10,7 @@ here = fileparts(mfilename("fullpath"));
 root = fullfile(here, "..");
 src = string(fileread(fullfile(root, "toolbox", "mantelTest.m")));
 hit = "isExtreme = abs(statPerm) >= abs(mantelR) - tieTol;";
-pv = "pValue = (nGE + 1) / (nUsed + 1);";
+pv = "pValue = (nAsExtreme + 1) / (nUsed + 1);";
 % Each row: mutant name, the exact text replaced in mantelTest.m, the replacement.
 mutants = {
     'one-sided under Tail=both', hit, "isExtreme = statPerm >= mantelR - tieTol;"
@@ -24,10 +24,10 @@ mutants = {
     'default tail greater', ...
         "= ""both""" + newline + "    options.NPerm", ...
         "= ""greater""" + newline + "    options.NPerm"
-    'p = nGE/nUsed', pv, "pValue = nGE / nUsed;"
-    'p = (nGE+1)/nUsed', pv, "pValue = (nGE + 1) / nUsed;"
-    'p = nGE/(nUsed+1)', pv, "pValue = nGE / (nUsed + 1);"
-    'p halved', pv, "pValue = (nGE + 1) / (nUsed + 1) / 2;"
+    'p = nAsExtreme/nUsed', pv, "pValue = nAsExtreme / nUsed;"
+    'p = (nAsExtreme+1)/nUsed', pv, "pValue = (nAsExtreme + 1) / nUsed;"
+    'p = nAsExtreme/(nUsed+1)', pv, "pValue = nAsExtreme / (nUsed + 1);"
+    'p halved', pv, "pValue = (nAsExtreme + 1) / (nUsed + 1) / 2;"
     'identity kept in exact set', "testPerms = allPerms(~isIdentity, :);", "testPerms = allPerms;"
     'random perms all identity', "testPerms(k, :) = randperm(n);", "testPerms(k, :) = 1:n;"
     'random perms half the items', ...

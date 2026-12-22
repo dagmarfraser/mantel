@@ -7,9 +7,9 @@ greater: tolerance sign            caught   failed 5, incomplete 0
 less: tolerance sign               caught   failed 4, incomplete 0
 greater and less swapped           caught   failed 13, incomplete 0
 default tail greater               caught   failed 1, incomplete 0
-p = nGE/nUsed                      caught   failed 19, incomplete 0
-p = (nGE+1)/nUsed                  caught   failed 20, incomplete 0
-p = nGE/(nUsed+1)                  caught   failed 20, incomplete 0
+p = nAsExtreme/nUsed               caught   failed 19, incomplete 0
+p = (nAsExtreme+1)/nUsed           caught   failed 20, incomplete 0
+p = nAsExtreme/(nUsed+1)           caught   failed 20, incomplete 0
 p halved                           caught   failed 20, incomplete 0
 identity kept in exact set         caught   failed 18, incomplete 0
 random perms all identity          caught   failed 9, incomplete 0

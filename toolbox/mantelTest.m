@@ -52,7 +52,7 @@ function [mantelR, pValue, info] = mantelTest(D1, D2, options)
 %             between the two lower-triangle vectors). NaN if either
 %             matrix is constant off the diagonal (to within rounding):
 %             the correlation is then undefined.
-%   pValue  - Permutation p-value, (nGE+1)/(nUsed+1), where nGE counts
+%   pValue  - Permutation p-value, (nAsExtreme+1)/(nUsed+1), where nAsExtreme counts
 %             permutations at least as extreme as the observed statistic
 %             (see Tail) and nUsed is the number of permutations tested
 %             (n!-1 if exact, NPerm if random). A permuted statistic
@@ -198,16 +198,10 @@ else
 end
 nUsed = size(testPerms, 1);
 
-% PERFORMANCE NOTE (added after real usage at n in the hundreds/thousands,
-% not just the original n=6 validation case): v1 (the D1 side) never
-% changes across permutations -- only D2 is permuted -- so for Spearman
-% it is ranked ONCE here rather than being re-ranked on every one of
-% potentially thousands of permutations inside the loop. This changes
-% nothing about the statistic or its distribution (mantelCorr's rank
-% transform is idempotent and depends only on v1 itself), it only avoids
-% redundant work. Left as a fully serial optimisation -- no parallelism
-% added to this toolbox; project-specific callers needing HPC-scale
-% parfor should implement that in their own calling code, not here.
+% Only D2 is permuted, so for Spearman v1 is ranked once here rather than
+% in every permutation. The ranks are the same either way; this only saves
+% time at large n. The toolbox stays serial: callers who need parallel
+% runs parallelise their own calls.
 if options.Method == "spearman"
     v1ForPerm = mantelRank(v1);
 else
@@ -219,7 +213,7 @@ end
 % same sqrt(eps) that vegan::mantel uses).
 tieTol = sqrt(eps);
 
-nGE = 0;
+nAsExtreme = 0;
 for k = 1:nUsed
     idx = testPerms(k, :);
     D2perm = D2(idx, idx);
@@ -239,9 +233,9 @@ for k = 1:nUsed
         otherwise % "less"
             isExtreme = statPerm <= mantelR + tieTol;
     end
-    nGE = nGE + isExtreme;
+    nAsExtreme = nAsExtreme + isExtreme;
 end
-pValue = (nGE + 1) / (nUsed + 1);
+pValue = (nAsExtreme + 1) / (nUsed + 1);
 
 info.n = n;
 info.exact = useExact;
@@ -304,13 +298,9 @@ function r = mantelRank(x)
 x = x(:);
 n = numel(x);
 [sortedX, sortIdx] = sort(x);
-% Vectorized average-rank tie correction (patched 2026-07-27, Fraser D.S.):
-% the previous per-unique-value loop (tiedMask = ic==k, looped once per
-% unique value) is O(n^2) -- fine at small n, but at RDM lower-triangle
-% scale (n ~ 9e6 for Pilot's full n=4237 trials) it never completes in
-% practical time. This groups by consecutive equal sorted values and
-% averages the sorted-order rank position (1:n) within each group via
-% accumarray -- mathematically identical output, O(n log n) via sort.
+% Tied values get the mean of their positions in sorted order. Grouping
+% runs of equal sorted values keeps this O(n log n); a loop over unique
+% values would be O(n^2), too slow for lower triangles of millions of values.
 isNewGroup = [true; diff(sortedX) ~= 0];
 groupID = cumsum(isNewGroup);
 positions = (1:n)';

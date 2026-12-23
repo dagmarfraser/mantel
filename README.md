@@ -45,6 +45,10 @@ either from two pre-computed distance matrices or from raw observations
 (converted via Euclidean distance). Automatically uses exact permutation
 enumeration when the sample size makes it tractable (n<=8 by default),
 giving an exact p-value rather than a random-sampling approximation. The
+limits are our own choice, for run time: on an M5 MacBook Air enumeration
+takes under 0.2 s at n=8 and 10 to 18 s at n=10, the most that `Exact="on"`
+allows (`validation/exactTiming.m`). The p-value counts the observed
+arrangement as one of the permutations, as `vegan` does, so it is never 0. The
 test is two-sided by default; `Tail="greater"` or `Tail="less"` selects a
 one-tailed test. NaN or Inf input is an error. Optionally cross-validates
 against R's `vegan::mantel()`, via `CompareR=true`.
@@ -132,8 +136,8 @@ absent.
   6(11), 1239-1247.
 - Somers, K. M., & Jackson, D. A. (2022). Putting the Mantel test back
   together again. Ecology, 103(10), e3780.
-- Oksanen, J. et al. (2024). vegan: Community Ecology Package. R package
-  version 2.6-8. (Reference implementation for `CompareR`.)
+- Oksanen, J. et al. (2026). vegan: Community Ecology Package. R package
+  version 2.7-5. (Reference implementation for `CompareR`.)
 
 ## Origin
 

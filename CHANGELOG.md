@@ -16,6 +16,10 @@
   Its numbers move within Monte Carlo error: on continuous data the false-positive rate at .05 is .047 to .052 (was
   .045 to .052). 108 and 104 of 112 rejection rates of the other two seeds agree with the first within two standard
   errors, with a largest gap of 0.021; by chance about 5 of 112 would fall outside.
+- Help: the `+1` in the p-value (the observed arrangement is counted, as in vegan) and the enumeration limits of 8 and
+  10 items (our own choice, for run time) are now explained. `validation/exactTiming.m` times the enumeration. No change
+  to any computed value.
+- vegan is cited as version 2.7-5 (2026), the version the validation used; the texts said 2.6-8 (2024).
 
 ## v1.1.0 -- 2026-11-30
 

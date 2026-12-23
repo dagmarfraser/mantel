@@ -1,5 +1,5 @@
 %[text] # Why `mantelTest` Is Validated Against R's `vegan::mantel()`
-%[text] The Mantel correlation is simple to compute. The permutation p-value is where implementations differ, so this document compares both with `vegan::mantel()` (Oksanen et al., 2024) and states where the two functions differ by design.
+%[text] The Mantel correlation is simple to compute. The permutation p-value is where implementations differ, so this document compares both with `vegan::mantel()` (Oksanen et al., 2026) and states where the two functions differ by design.
 %[text] ## Finding 1: the statistic matches
 %[text] A synthetic 6-item example:
 bPred = [0.28, 0.31, 0.30, 0.33, 0.29, 0.34];
@@ -49,7 +49,7 @@ fprintf("Exact used: %d, nPermUsed: %d\n", infoRandom.exact, infoRandom.nPermUse
 %[text] ## Cross-references
 %[text] - `mantelTest.m` help text
 %[text] - Mantel, N. (1967). The detection of disease clustering and a generalized regression approach. Cancer Research, 27(2), 209-220.
-%[text] - Oksanen, J. et al. (2024). vegan: Community Ecology Package. R package version 2.6-8. \
+%[text] - Oksanen, J. et al. (2026). vegan: Community Ecology Package. R package version 2.7-5. \
 
 %[appendix]{"version":"1.0"}
 %---

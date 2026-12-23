@@ -44,6 +44,7 @@ function [mantelR, pValue, info] = mantelTest(D1, D2, options)
 %            limit n <= 10). "off" always draws NPerm random
 %            permutations. vegan applies a different threshold: with its
 %            default 999 permutations it enumerates only up to n = 6.
+%            The limits of 8 and 10 are our own choice, for run time.
 %   CompareR - Name-value logical, default false. If true, also runs R's
 %            vegan::mantel() on the same data. See R DEPENDENCY POLICY.
 %
@@ -55,7 +56,10 @@ function [mantelR, pValue, info] = mantelTest(D1, D2, options)
 %   pValue  - Permutation p-value, (nAsExtreme+1)/(nUsed+1), where nAsExtreme counts
 %             permutations at least as extreme as the observed statistic
 %             (see Tail) and nUsed is the number of permutations tested
-%             (n!-1 if exact, NPerm if random). A permuted statistic
+%             (n!-1 if exact, NPerm if random). The +1 counts the observed
+%             arrangement itself, as vegan does, so p is never 0; the
+%             false-positive rate is checked in validation/calibration.m.
+%             A permuted statistic
 %             within sqrt(eps) of the observed one counts as tied, as in
 %             vegan. NaN when mantelR is NaN.
 %   info    - Struct with fields:
@@ -105,8 +109,8 @@ function [mantelR, pValue, info] = mantelTest(D1, D2, options)
 %   6(11), 1239-1247.
 %   Somers, K. M., & Jackson, D. A. (2022). Putting the Mantel test back
 %   together again. Ecology, 103(10), e3780.
-%   Oksanen, J. et al. (2024). vegan: Community Ecology Package. R
-%   package version 2.6-8. (Reference implementation for CompareR.)
+%   Oksanen, J. et al. (2026). vegan: Community Ecology Package. R
+%   package version 2.7-5. (Reference implementation for CompareR.)
 %
 % Toolbox: mantel
 % Extracted and generalised from: src/constellationMetrics_v002.m

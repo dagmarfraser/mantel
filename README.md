@@ -109,7 +109,10 @@ Run on macOS with MATLAB R2026a, R 4.6.0 and vegan 2.7-5:
 
 Scripts and their saved outputs are in `validation/`. Not covered: the
 behaviour of the Mantel test itself under spatial autocorrelation (see
-Legendre et al., 2015), and Windows.
+Legendre et al., 2015), and Windows. Somers and Jackson (2022) answer part of
+the criticism of the test by tracing it to Euclidean distances and using signed
+differences instead, which `mantelTest` does not accept because it needs
+symmetric distances.
 
 ## Testing
 
@@ -136,6 +139,11 @@ absent.
   6(11), 1239-1247.
 - Somers, K. M., & Jackson, D. A. (2022). Putting the Mantel test back
   together again. Ecology, 103(10), e3780.
+- Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
+  zero: calculating exact p-values when permutations are randomly drawn.
+  Statistical Applications in Genetics and Molecular Biology, 9(1), 39.
+  https://doi.org/10.2202/1544-6115.1585 (Why the p-value counts the observed
+  arrangement.)
 - Oksanen, J. et al. (2026). vegan: Community Ecology Package. R package
   version 2.7-5. (Reference implementation for `CompareR`.)
 

@@ -57,8 +57,9 @@ function [mantelR, pValue, info] = mantelTest(D1, D2, options)
 %             permutations at least as extreme as the observed statistic
 %             (see Tail) and nUsed is the number of permutations tested
 %             (n!-1 if exact, NPerm if random). The +1 counts the observed
-%             arrangement itself, as vegan does, so p is never 0; the
-%             false-positive rate is checked in validation/calibration.m.
+%             arrangement itself, as vegan does, so p is never 0 (Phipson &
+%             Smyth, 2010); the false-positive rate is checked in
+%             validation/calibration.m.
 %             A permuted statistic
 %             within sqrt(eps) of the observed one counts as tied, as in
 %             vegan. NaN when mantelR is NaN.
@@ -109,6 +110,10 @@ function [mantelR, pValue, info] = mantelTest(D1, D2, options)
 %   6(11), 1239-1247.
 %   Somers, K. M., & Jackson, D. A. (2022). Putting the Mantel test back
 %   together again. Ecology, 103(10), e3780.
+%   Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
+%   zero: calculating exact p-values when permutations are randomly drawn.
+%   Statistical Applications in Genetics and Molecular Biology, 9(1), 39.
+%   https://doi.org/10.2202/1544-6115.1585
 %   Oksanen, J. et al. (2026). vegan: Community Ecology Package. R
 %   package version 2.7-5. (Reference implementation for CompareR.)
 %

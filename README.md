@@ -81,8 +81,8 @@ Run on macOS with MATLAB R2026a, R 4.6.0 and vegan 2.7-5. Scripts and their save
   first of three master seeds). Over all cells and levels, 108 and 104 of the 112 rejection rates of the other two seeds
   agree with the first within two standard errors; one of theirs is .044. On binary group matrices the test is
   conservative.
-- The test suite is checked by breaking the code on purpose in 52 ways. The tests catch
-  51; the other one makes no difference to any result (`validation/mutationCheck.m`).
+- The test suite is checked by breaking the code on purpose in 55 ways. The tests catch
+  54; the other one makes no difference to any result (`validation/mutationCheck.m`).
 
 Not covered: Windows, and how the Mantel test itself behaves with spatially autocorrelated data. Legendre et al. (2015)
 advise against it for questions about the raw data behind the distances. Somers and Jackson (2022) answer part of that

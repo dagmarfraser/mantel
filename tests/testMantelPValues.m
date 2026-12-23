@@ -261,6 +261,19 @@ classdef testMantelPValues < matlab.unittest.TestCase
             testCase.verifyTrue(isnan(info.rInfo.statistic));
         end
 
+        function testRWithoutANumberReportsUnavailable(testCase)
+            % Fake R leaves one value missing: first the statistic, then the p-value.
+            D = abs((1:6).' - (1:6));
+            for values = ["NA,0.25" "0.5,NA"]
+                testCase.useFakeRscript("printf 'statistic,pvalue,pvalueVeganGreater,nperm\n" + values + ...
+                    ",0.25,123\n' > ""$(dirname ""$1"")/result.csv""");
+                [~, ~, info] = testCase.verifyWarning(@() mantelTest(D, D, CompareR=true), "mantelTest:RFailed");
+                testCase.verifyFalse(info.rInfo.available);
+                testCase.verifyTrue(all(isnan([info.rInfo.statistic info.rInfo.pValue])));
+                testCase.verifySubstring(info.rInfo.message, "not a finite number");
+            end
+        end
+
         function testStatisticGapIsComputedFromRResult(testCase)
             % Fake R leaves statistic 0.5 and p 0.25 in the folder of the script it is given.
             body = "printf 'statistic,pvalue,pvalueVeganGreater,nperm\n0.5,0.25,0.25,123\n' " + ...

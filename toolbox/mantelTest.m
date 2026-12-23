@@ -372,6 +372,12 @@ rInfo = mantelEmptyRInfo(message);
 if isempty(res)
     return
 end
+if ~all(isfinite([res.statistic(1) res.pvalue(1)]))
+    message = "R returned a statistic or a p-value that is not a finite number.";
+    warning("mantelTest:RFailed", "%s", message);
+    rInfo = mantelEmptyRInfo(message);
+    return
+end
 rInfo.available = true;
 rInfo.statistic = res.statistic(1);
 rInfo.pValue = res.pvalue(1);

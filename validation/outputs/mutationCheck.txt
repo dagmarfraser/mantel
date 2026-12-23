@@ -46,9 +46,12 @@ small-p warning: limit 0.01        caught   failed 1, incomplete 0
 small-p warning: >= 0.05           caught   failed 1, incomplete 0
 small-p warning removed            caught   failed 1, incomplete 0
 R failure reported available       caught   failed 2, incomplete 0
+R answer not checked               caught   failed 1, incomplete 0
+R statistic only checked           caught   failed 1, incomplete 0
+R p only checked                   caught   failed 1, incomplete 0
 R gap forced zero                  caught   failed 1, incomplete 0
 R ignores method                   caught   failed 5, incomplete 0
 R p ignores tail                   caught   failed 2, incomplete 0
 R nperm not returned               caught   failed 1, incomplete 0
-52 mutants, 1 survived
-(run in two parts, 18 and 34 mutants, on the same mantelTest.m and tests)
+55 mutants, 1 survived
+(run in parts: 52 mutants on commit deb0314, then the three "R answer/statistic/p" ones after that check was added)

@@ -10,9 +10,10 @@
   change with the unit of measurement. For ten items at x = 0, 1, ..., 9, against the y values in
   `validation/oldVersusNew.m`, r was 0.8759 with x and 0.8458 with x/10; it is now 0.8743 with both. Neighbouring
   distances that differ by no more than 16*eps of the largest now count as tied, and p-values follow. **Results with
-  `Method="spearman"` can change where distances are tied but not exactly equal.** Whole-number and 0/1 distances, data
-  without ties, and Pearson results stay the same. `vegan` has the same behaviour as before, so `CompareR=true` sends R
-  the distances after near-equal ones were made equal.
+  `Method="spearman"` can change where distances are tied but not exactly equal.** Results stay the same with Pearson,
+  with data that have no ties, and when the distances in both matrices are whole numbers, 0/1 included. One such matrix is
+  not enough: in the example above x is whole numbers and y is not. `vegan` still ranks such distances as different, so
+  `CompareR=true` sends R the distances after near-equal ones were made equal.
 - A matrix must be symmetric, with a zero diagonal, to within 1e-9 of its largest distance. The limit was 1e-9 in the
   data's own unit, too strict for large distances and too loose for very small ones.
 

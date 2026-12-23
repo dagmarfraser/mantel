@@ -28,6 +28,7 @@ testMantelPValues/testWarnsWhenPCannotBeSmall                                   
 testMantelPValues/testObservationsUseEuclideanDistance                                     1 0 0
 testMantelPValues/testDefaultNPermIs999                                                    1 0 0
 testMantelPValues/testRFailureReportsUnavailable                                           1 0 0
+testMantelPValues/testRWithoutANumberReportsUnavailable                                    1 0 0
 testMantelPValues/testStatisticGapIsComputedFromRResult                                    1 0 0
 testMantelPValues/testLiveRPValueMatchesForEveryTail(method=pearson,tail=both)             1 0 0
 testMantelPValues/testLiveRPValueMatchesForEveryTail(method=pearson,tail=greater)          1 0 0
@@ -64,4 +65,4 @@ testRHelpers/testRStops                                                         
 testRHelpers/testNoResultFile                                                              1 0 0
 testRHelpers/testWindowsWarning                                                            1 0 0
 testToolboxSelfContained/testCoreFunctionWorksWithOnlyToolboxOnPath                        1 0 0
-PASS 64  FAIL 0  INCOMPLETE 0  of 64
+PASS 65  FAIL 0  INCOMPLETE 0  of 65

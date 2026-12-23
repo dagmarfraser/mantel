@@ -1,13 +1,13 @@
 function out = buildToolbox(version)
 %BUILDTOOLBOX Package toolbox/ as release/Mantel Test Toolbox.mltbx (saved build script).
-%   Same GUID as v1.0.x, minimum release R2025a. The .mltbx is ignored by
-%   git; attach it to the GitHub Release.
+%   The ID is the one File Exchange holds for this toolbox; it refuses any other.
+%   Minimum release R2025a. The .mltbx is ignored by git; attach it to the GitHub Release.
 arguments
-    version (1,1) string = "2.0.0"
+    version (1,1) string = "2.0.1"
 end
 root = fileparts(fileparts(mfilename("fullpath")));
 toolboxFolder = fullfile(root, "toolbox");
-options = matlab.addons.toolbox.ToolboxOptions(toolboxFolder, "a7eff1ab-1404-4275-83e0-2b1d86647c4a");
+options = matlab.addons.toolbox.ToolboxOptions(toolboxFolder, "d73ba0cc-44fc-40fd-9f94-622f2be84cc9");
 options.ToolboxName    = "Mantel Test Toolbox";
 options.ToolboxVersion = version;
 options.Summary        = "Mantel test (Mantel, 1967): permutation-based correlation of two " + ...

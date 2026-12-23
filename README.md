@@ -47,6 +47,7 @@ Or download `Mantel.Test.Toolbox.mltbx` and `installRelease.m` from the
 [Releases page](https://github.com/dagmarfraser/mantel/releases) into one folder, and run
 `installRelease("Mantel.Test.Toolbox.mltbx")` there. It lists the earlier versions it finds and asks before it replaces
 them. After a double-click, MATLAB can keep both versions and go on using the old one.
+Restart MATLAB afterwards.
 
 ## What it does
 

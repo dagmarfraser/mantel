@@ -5,7 +5,7 @@ differ. Do items that are far apart in one table tend to be far apart in the oth
 a correlation and a p-value. An ordinary correlation test would be wrong here, because each item takes part in many
 distances. The Mantel test instead shuffles the items many times and sees how often chance does as well.
 
-**Status:** v2.0.1 (2026-12-23).
+**Status:** v2.0.2 (2026-12-23).
 
 ## Example
 
@@ -43,8 +43,10 @@ required.
 addpath('/path/to/mantel/toolbox');
 ```
 
-Or install `Mantel Test Toolbox.mltbx` from the [Releases page](https://github.com/dagmarfraser/mantel/releases). If you
-installed an earlier version from GitHub, uninstall it first in the Add-On Manager.
+Or download `Mantel.Test.Toolbox.mltbx` and `installRelease.m` from the
+[Releases page](https://github.com/dagmarfraser/mantel/releases) into one folder, and run
+`installRelease("Mantel.Test.Toolbox.mltbx")` there. It uninstalls any earlier version first. A double-click may not: MATLAB
+can then keep both and go on using the old one.
 
 ## What it does
 

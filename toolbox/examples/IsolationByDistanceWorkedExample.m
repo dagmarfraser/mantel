@@ -26,7 +26,7 @@ fprintf("Exact enumeration used: %d (12! = %d permutations -- intractable, corre
 fprintf("Permutations actually used: %d\n", info.nPermUsed);
 fprintf("Mantel r = %.4f, p = %.4f\n", mantelR, pValue);
 %%
-%[text] At n=12, exact enumeration (479,001,600 permutations) is well beyond the toolbox's tractable range -- `Exact="auto"` correctly falls back to the default 999 random-sampled permutations, giving a p-value with a minimum resolution of 1/1000. If a p-value close to your significance threshold matters here, increase `NPerm` rather than attempting `Exact="on"` (which would error immediately with a clear message, rather than hang attempting an intractable computation -- see `mantelTest.m`'s docstring for the hard n\<=10 safety limit).
+%[text] At n=12, exact enumeration (479,001,600 permutations) is well beyond the toolbox's tractable range -- `Exact="auto"` correctly falls back to the default 999 random-sampled permutations, giving a p-value with a minimum resolution of 1/1000. If a p-value close to your significance threshold matters here, increase `NPerm` rather than attempting `Exact="on"` (which would error immediately with a clear message, rather than hang attempting an intractable computation -- the limit is n\<=10).
 %[text] ## Contrast: a null case (no real spatial signal)
 %[text] For comparison, genetic distance with NO relationship to geography -- the pattern you'd see if gene flow were unrestricted by distance (e.g. a highly mobile species, or populations connected by frequent long-distance dispersal).
 geneticDistNull = 0.15 * abs(randn(nPop));

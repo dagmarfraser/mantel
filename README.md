@@ -1,16 +1,93 @@
 # mantel
 
-A small, standalone MATLAB toolbox for the Mantel test -- a permutation-
-based test for correlation between two distance/dissimilarity matrices
-on the same set of items. Extracted and generalised from an internal
-function of
-[velocity-curvature-power-law-simulation](https://github.com/dagmarfraser/velocity-curvature-power-law-simulation)
-(University of Birmingham, School of Psychology). `mantel` itself has no
-connection to that project's power-law or kinematics work -- it's a
-general-purpose statistical test, offered here as a standalone,
-dependency-light utility.
+You have two tables of distances between the same items: how far apart some sites are, say, and how much their species
+differ. Do items that are far apart in one table tend to be far apart in the other? The Mantel test answers this with
+a correlation and a p-value. An ordinary correlation test would be wrong here, because each item takes part in many
+distances. The Mantel test instead shuffles the items many times and sees how often chance does as well.
 
-**Status:** v1.1.0 (2026-11-30).
+**Status:** v2.0.0 (2026-12-23).
+
+## Example
+
+Six sites along a river, and the number of species found at each:
+
+```matlab
+km = [0 2 5 9 14 20].';
+species = [30 24 29 19 23 12].';
+D1 = abs(km - km.');             % distance between each two sites
+D2 = abs(species - species.');   % difference in species between each two sites
+
+[r, p, info] = mantelTest(D1, D2);
+fprintf("r = %.2f, p = %.3f, from all %d other ways to match the sites\n", r, p, info.nPermUsed)
+```
+
+```
+r = 0.60, p = 0.037, from all 719 other ways to match the sites
+```
+
+![Left: the 15 pairs of sites, distance against difference in species. Right: the correlations after shuffling the sites, with the observed 0.60 towards the right end.](images/readmeMantel.png)
+
+Sites that are further apart differ more in their number of species. Of the 720 ways to match the sites up, 27 give a
+correlation at least this strong (in either direction), so p = 27/720. The picture is made by
+`images/makeReadmeFigure.m`.
+
+`doc/GettingStarted.m` shows both kinds of input and the choice of tail. `examples/IsolationByDistanceWorkedExample.m`
+is a classic use in population genetics, with more items.
+
+## Installation
+
+Needs MATLAB R2025a or later (the documents use the plain-text live code format). No other MathWorks product is
+required.
+
+```matlab
+addpath('/path/to/mantel/toolbox');
+```
+
+## What it does
+
+One function, `mantelTest`:
+
+- **Input:** two distance matrices, or two sets of raw observations (`InputType="observations"`), which it turns into
+  Euclidean distances. NaN or Inf is an error.
+- **Correlation:** Pearson, or Spearman with `Method="spearman"`. For Spearman, distances that differ only by rounding
+  error count as tied.
+- **p-value:** two-sided, or one-tailed with `Tail="greater"` or `Tail="less"`. With 8 items or fewer it tries every
+  relabelling, so the p-value has no random part. With more it draws `NPerm` random ones (999 by default) from MATLAB's
+  global random stream: call `rng(k)` first to get the same p-value again. The observed arrangement counts as one of
+  the permutations, as in `vegan`, so p is never 0. A warning says when p cannot be 0.05 or less whatever the data.
+- **Check against R:** `CompareR=true` runs R's `vegan::mantel()` on the same data. It needs R with the `vegan` package;
+  without them you get a warning and no comparison. **`CompareR` is untested on Windows.**
+
+The limit of 8 items is our own choice, for run time: on an M5 MacBook Air, trying every relabelling takes under 0.2 s
+with 8 items and 10 to 18 s with 10, the most that `Exact="on"` allows (`validation/exactTiming.m`).
+
+## Other implementations
+
+MATLAB and its Statistics and Machine Learning Toolbox have no Mantel test. A search on File Exchange mostly finds the
+**Mantel-Haenszel test**, a different test by the same first author, for stratified contingency tables. Enrico Glerean
+shared a MATLAB Mantel test, `bramila_mantel.m`, on figshare in 2013, long before this one. `mantel` adds exact p-values
+for few items, a choice of tail, checked handling of ties, and a comparison with R. In R, use `vegan::mantel()`.
+
+## Validation
+
+Run on macOS with MATLAB R2026a, R 4.6.0 and vegan 2.7-5. Scripts and their saved outputs are in `validation/`.
+
+- The statistic agrees with `vegan::mantel()` (Pearson and Spearman) to rounding error. For Spearman both are given the
+  same ties: `vegan` itself ties only exactly equal distances (`doc/WhyValidatedAgainstR.m`).
+- Where both functions try every relabelling (6 items or fewer with vegan's defaults), the p-value of each `Tail` agrees
+  with the one computed from vegan's permuted statistics; `Tail="greater"` is vegan's own p-value.
+- Tied data are checked against an exact integer-arithmetic reference.
+- In a seeded simulation on independent continuous data the false-positive rate at .05 is .047 to .052 (n = 6, 10, 30;
+  first of three master seeds). Over all cells and levels, 108 and 104 of the 112 rejection rates of the other two seeds
+  agree with the first within two standard errors; one of theirs is .044. On binary group matrices the test is
+  conservative.
+- The test suite is checked by breaking the code on purpose in 52 ways. The tests catch
+  51; the other one makes no difference to any result (`validation/mutationCheck.m`).
+
+Not covered: Windows, and how the Mantel test itself behaves with spatially autocorrelated data. Legendre et al. (2015)
+advise against it for questions about the raw data behind the distances. Somers and Jackson (2022) answer part of that
+criticism by tracing it to Euclidean distances and using signed differences instead, which `mantelTest` does not accept
+because it needs symmetric distances.
 
 > **Correction.** In versions up to 1.0.1, p-values could be wrong:
 > too small on tied data with `Method="pearson"`; equal to 1/(NPerm+1),
@@ -21,114 +98,22 @@ dependency-light utility.
 > replicated `vegan::mantel()`. They did not in general: `vegan` is
 > one-tailed (`Tail="greater"` here) and the default here is two-sided.
 
----
-
-## Why this toolbox
-
-MathWorks' Statistics and Machine Learning Toolbox has no built-in
-Mantel test. File Exchange search results for "Mantel test" are mostly
-the **Mantel-Haenszel test** -- a different statistic by the same first
-author (Nathan Mantel), for stratified contingency tables, not distance-
-matrix correlation. The actual matrix-correlation Mantel test (Mantel,
-1967) exists as `bramila_mantel.m` (Glerean, 2013), but is hosted on
-figshare rather than File Exchange, is single-author with no visible
-independent validation, and is not widely known in the MATLAB community.
-`mantel` aims to fill that gap properly: File-Exchange-hosted, clearly
-disambiguated from Mantel-Haenszel, general-purpose, and tested
-against R's `vegan::mantel()`.
-
-## What's in it
-
-One function: `mantelTest.m` -- computes the Mantel correlation
-statistic (Pearson or Spearman) and its permutation-based significance,
-either from two pre-computed distance matrices or from raw observations
-(converted via Euclidean distance). Automatically uses exact permutation
-enumeration when the sample size makes it tractable (n<=8 by default),
-giving an exact p-value rather than a random-sampling approximation. The
-limits are our own choice, for run time: on an M5 MacBook Air enumeration
-takes under 0.2 s at n=8 and 10 to 18 s at n=10, the most that `Exact="on"`
-allows (`validation/exactTiming.m`). The p-value counts the observed
-arrangement as one of the permutations, as `vegan` does, so it is never 0. The
-test is two-sided by default; `Tail="greater"` or `Tail="less"` selects a
-one-tailed test. NaN or Inf input is an error. Optionally cross-validates
-against R's `vegan::mantel()`, via `CompareR=true`.
-
-No hard dependency on Statistics and Machine Learning Toolbox: Pearson
-correlation uses `corrcoef` (base MATLAB), Spearman is implemented via a
-hand-rolled average-rank tie handler, and the raw-observations input path
-computes Euclidean distance directly -- none of `corr`, `pdist`,
-`squareform`, or `tiedrank` are used.
-
-`CompareR` needs R (with the `vegan` package) installed and degrades
-visibly, not silently, when it isn't: a warning and a clearly-flagged
-unavailable result, never an error and never a silent skip.
-**`CompareR` is untested on Windows.**
-
-## Installation
-
-Needs MATLAB R2025a or later (the documents use the plain-text live code
-format). No other MathWorks product is required.
-
-```matlab
-addpath('/path/to/mantel/toolbox');
-```
-
-## Quick example
-
-```matlab
-D1 = [0 12 8; 12 0 6; 8 6 0];   % e.g. geographic distance
-D2 = [0 0.4 0.3; 0.4 0 0.2; 0.3 0.2 0];   % e.g. a dissimilarity measure
-
-[mantelR, pValue, info] = mantelTest(D1, D2);
-fprintf('Mantel r = %.3f, p = %.3f (n=%d, exact=%d)\n', ...
-    mantelR, pValue, info.n, info.exact);
-```
-
-See `doc/GettingStarted.m` for the choice of tail and both input forms (distance matrix, raw
-observations) and `examples/IsolationByDistanceWorkedExample.m` for a
-classic population-genetics application at a larger sample size.
-
-## Validation
-
-Run on macOS with MATLAB R2026a, R 4.6.0 and vegan 2.7-5:
-
-- The statistic agrees with `vegan::mantel()` (Pearson and Spearman) to
-  rounding error.
-- Where both functions enumerate all relabellings (n<=6 with vegan's
-  defaults), the p-value of each `Tail` agrees with the one computed from
-  vegan's permuted statistics; `Tail="greater"` is vegan's own p-value.
-- Tied data are checked against an exact integer-arithmetic reference.
-- In a seeded simulation on independent continuous data the false-positive
-  rate at .05 is .047 to .052 (n = 6, 10, 30; first of three master
-  seeds). Over all cells and levels, 108 and 104 of the 112 rejection rates
-  of the other two seeds agree with the first within two standard errors;
-  one of theirs is .044. On binary group matrices the test is conservative.
-- The test suite is checked by breaking the code on purpose: 41 of 42
-  changes are caught, and the other (`>` for `>=`) makes no practical
-  difference given the tie tolerance.
-
-Scripts and their saved outputs are in `validation/`. Not covered: the
-behaviour of the Mantel test itself under spatial autocorrelation (see
-Legendre et al., 2015), and Windows. Somers and Jackson (2022) answer part of
-the criticism of the test by tracing it to Euclidean distances and using signed
-differences instead, which `mantelTest` does not accept because it needs
-symmetric distances.
-
 ## Testing
 
 ```matlab
 results = runtests('/path/to/mantel/tests');
 ```
 
-Three test classes. `testMantelTest.m` covers source equivalence, input
-forms, methods, `Exact` behaviour, validation errors and `CompareR`.
-`testMantelPValues.m` covers p-values for every tail on tied and
-continuous data in exact and random mode, non-finite and constant input,
-`CompareR` failure handling and live agreement with R, and that the
-function and documents need base MATLAB only.
-`testToolboxSelfContained.m` checks that the toolbox runs with only its
-own folder on the path. Tests needing R are skipped when R or `vegan` is
-absent.
+`testMantelTest.m` covers input forms, methods, the `Exact` option, validation errors and `CompareR`.
+`testMantelPValues.m` covers p-values for every tail on tied and continuous data, near-equal distances, bad and constant
+input, and agreement with R. `testRHelpers.m` covers finding and running R, and `testToolboxSelfContained.m` checks that
+the toolbox runs with only its own folder on the path. Tests that need R are skipped when R or `vegan` is absent.
+
+## Help and contributing
+
+Questions, bugs and ideas are welcome. Please [open an issue](https://github.com/dagmarfraser/mantel/issues), with
+a short example if you can. Pull requests are welcome too; please add a test. To go further, see
+`toolbox/doc/GettingStarted.m` and `toolbox/examples/IsolationByDistanceWorkedExample.m`.
 
 ## Credits
 

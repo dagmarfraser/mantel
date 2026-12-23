@@ -8,7 +8,6 @@
             {"name":"D1", "kind":"required", "type":["numeric", "2d"]},
             {"name":"D2", "kind":"required", "type":["numeric", "2d"]},
             {"name":"InputType", "kind":"namevalue", "type":[["choices={'distance','observations'}"]]},
-            {"name":"Distance", "kind":"namevalue", "type":[["choices={'euclidean'}"]]},
             {"name":"Method", "kind":"namevalue", "type":[["choices={'pearson','spearman'}"]]},
             {"name":"Tail", "kind":"namevalue", "type":[["choices={'both','greater','less'}"]]},
             {"name":"NPerm", "kind":"namevalue", "type":["numeric", "scalar"]},

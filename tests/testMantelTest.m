@@ -9,9 +9,13 @@ classdef testMantelTest < matlab.unittest.TestCase
 
     methods (TestClassSetup)
         function addToolboxPath(testCase)
+            % release/installCheck runs a copy of this file with no toolbox folder beside it. The
+            % installed toolbox is then the one tested.
             toolboxDir = fullfile(fileparts(mfilename("fullpath")), "..", "toolbox");
-            addpath(toolboxDir);
-            testCase.addTeardown(@() rmpath(toolboxDir));
+            if isfolder(toolboxDir)
+                testCase.applyFixture(matlab.unittest.fixtures.PathFixture(toolboxDir));
+            end
+            testCase.assertNotEmpty(which("mantelTest"), "The mantel toolbox is not on the path.");
         end
     end
 
@@ -138,8 +142,8 @@ classdef testMantelTest < matlab.unittest.TestCase
         end
 
         function testCompareRSuccessPathWhenAvailable(testCase)
-            testCase.assumeTrue(~isempty(mantelTestWhichRscript()), ...
-                "Rscript not on path on this machine; success-path test not applicable.");
+            testCase.assumeTrue(mantelTestHasVegan(), ...
+                "R with vegan is not installed.");
             bPred = [0.28, 0.31, 0.30, 0.33, 0.29, 0.34];
             bObs  = [0.27, 0.33, 0.29, 0.35, 0.28, 0.36];
             [r, ~, info] = testCase.verifyWarningFree(...
@@ -150,14 +154,8 @@ classdef testMantelTest < matlab.unittest.TestCase
         end
 
         function testCompareRDegradesGracefullyWhenRscriptUnavailable(testCase)
-            originalPath = getenv("PATH");
-            setenv("PATH", "/usr/bin:/bin");
-            testCase.addTeardown(@() setenv("PATH", originalPath));
-
-            testCase.assumeTrue(isempty(mantelTestWhichRscript()), ...
-                "Rscript still resolvable with a stripped PATH on this machine; " + ...
-                "degraded-mode simulation not applicable here.");
-
+            testCase.applyFixture(matlab.unittest.fixtures.EnvironmentVariableFixture( ...
+                "MANTEL_RSCRIPT", "/nowhere/Rscript"));
             D1 = [0 1 2; 1 0 1; 2 1 0];
             testCase.verifyWarning(@() mantelTest(D1, D1, CompareR=true), "mantelTest:NoR");
             [r, ~, info] = mantelTest(D1, D1, CompareR=true);
@@ -173,8 +171,8 @@ classdef testMantelTest < matlab.unittest.TestCase
             % mantelRank is designed to replicate. Values are deliberately
             % coarse so the pairwise-distance lower triangle is tie-rich
             % (repeated |xi-xj| values), not just theoretically tie-capable.
-            testCase.assumeTrue(~isempty(mantelTestWhichRscript()), ...
-                "Rscript not on path on this machine; R cross-validation not applicable.");
+            testCase.assumeTrue(mantelTestHasVegan(), ...
+                "R with vegan is not installed.");
 
             rng(42);
             n = 30;
@@ -184,7 +182,7 @@ classdef testMantelTest < matlab.unittest.TestCase
             D2 = abs(y - y.');
 
             [rMatlab, ~, info] = mantelTest(D1, D2, Method="spearman", NPerm=5, CompareR=true);
-            testCase.assumeTrue(info.rInfo.available, "CompareR reported unavailable despite Rscript check passing.");
+            testCase.assertTrue(info.rInfo.available, info.rInfo.message);
             testCase.verifyEqual(rMatlab, info.rInfo.statistic, "AbsTol", 1e-9, ...
                 "mantelRank's average-rank tie handling must match R's rank(ties.method=""average"") exactly.");
         end
@@ -195,8 +193,8 @@ classdef testMantelTest < matlab.unittest.TestCase
             % of the ~9e6-element RDM scale that motivated the fix (kept moderate
             % here to bound test-suite runtime; the full-scale case is exercised
             % operationally in PowerLawSimulationPreReg's RSA pipeline).
-            testCase.assumeTrue(~isempty(mantelTestWhichRscript()), ...
-                "Rscript not on path on this machine; R cross-validation not applicable.");
+            testCase.assumeTrue(mantelTestHasVegan(), ...
+                "R with vegan is not installed.");
 
             rng(7);
             n = 300;
@@ -206,67 +204,32 @@ classdef testMantelTest < matlab.unittest.TestCase
             D2 = abs(y - y.');
 
             [rMatlab, ~, info] = mantelTest(D1, D2, Method="spearman", NPerm=5, CompareR=true);
-            testCase.assumeTrue(info.rInfo.available, "CompareR reported unavailable despite Rscript check passing.");
+            testCase.assertTrue(info.rInfo.available, info.rInfo.message);
             testCase.verifyEqual(rMatlab, info.rInfo.statistic, "AbsTol", 1e-9);
         end
 
         function testNoStatsToolboxDependencyClaimsAreActuallyTrue(testCase)
-            % README/docstring state no hard dependency on Statistics and
-            % Machine Learning Toolbox: Pearson via corrcoef, Spearman via a
-            % hand-rolled average-rank tie handler, Euclidean distance by
-            % hand -- none of corr/pdist/squareform/tiedrank used internally.
-            % That claim was previously true only "by construction" (same
-            % underlying formulas), never actually tested against the real
-            % Statistics Toolbox functions it claims equivalence to. This
-            % test closes that gap, when the toolbox happens to be present.
+            % mantelTest does its own distances, correlation and ranks; here they
+            % are compared with pdist and corr, when that toolbox is present.
             testCase.assumeTrue(license("test", "Statistics_Toolbox") == 1, ...
                 "Statistics and Machine Learning Toolbox not licensed on this machine.");
 
-            % Pearson: corrcoef (used internally) vs corr
             rng(1);
-            x = randn(50, 1);
-            y = x * 0.7 + randn(50, 1) * 0.5;
-            C = corrcoef(x, y);
-            testCase.verifyEqual(C(1, 2), corr(x, y), "AbsTol", 1e-12);
-
-            % Euclidean distance: mantelPairwiseEuclidean's algorithm vs pdist+squareform
             X = randn(30, 4);
-            n = size(X, 1);
-            Dmanual = zeros(n, n);
-            for i = 1:n
-                diffs = X - X(i, :);
-                Dmanual(:, i) = sqrt(sum(diffs .^ 2, 2));
-            end
-            testCase.verifyEqual(Dmanual, squareform(pdist(X)), "AbsTol", 1e-12);
+            Y = X + randn(30, 4);
+            r = mantelTest(X, Y, InputType="observations", NPerm=19);
+            testCase.verifyEqual(r, corr(pdist(X).', pdist(Y).'), "AbsTol", 1e-12);
 
-            % Average-rank ties: mantelRank's exact algorithm vs tiedrank,
-            % with genuine ties actually present, not just theoretically possible
-            rng(3);
-            xTies = round(rand(500, 1) * 10);
-            testCase.assertLessThan(numel(unique(xTies)), numel(xTies), ...
-                "Test vector must contain genuine ties to be a meaningful check.");
-            nT = numel(xTies);
-            [sortedX, sortIdx] = sort(xTies);
-            isNewGroup = [true; diff(sortedX) ~= 0];
-            groupID = cumsum(isNewGroup);
-            positions = (1:nT)';
-            meanRankPerGroup = accumarray(groupID, positions) ./ accumarray(groupID, 1);
-            rMantel = zeros(nT, 1);
-            rMantel(sortIdx) = meanRankPerGroup(groupID);
-            testCase.verifyEqual(rMantel, tiedrank(xTies), "AbsTol", 1e-12);
+            % Whole numbers, so that many distances are tied.
+            x = randi([0 10], 30, 1);
+            y = x + randi([0 5], 30, 1);
+            r = mantelTest(x, y, InputType="observations", Method="spearman", NPerm=19);
+            testCase.verifyEqual(r, corr(pdist(x).', pdist(y).', Type="Spearman"), "AbsTol", 1e-12);
         end
     end
 end
 
-function p = mantelTestWhichRscript()
-%MANTELTESTWHICHRSCRIPT Local copy of the Rscript-detection logic, used
-%   only to decide whether to run/skip R-dependent tests. Deliberately
-%   duplicated (self-containment discipline), not calling into
-%   mantelTest's own private local function.
-[status, out] = system('which Rscript 2>&1');
-if status == 0 && ~isempty(strtrim(out))
-    p = strtrim(out);
-else
-    p = '';
-end
+function tf = mantelTestHasVegan()
+source = "write.csv(data.frame(found = 1), ""result.csv"")";
+tf = ~isempty(mantel.internal.runRScript(source, struct(), "vegan", "mantelTest", "MANTEL_RSCRIPT"));
 end

@@ -1,5 +1,5 @@
 function runDocs(outName)
-%RUNDOCS Run the three shipped documents and the README quick start; save the console output.
+%RUNDOCS Run the three shipped documents and the README example; save the console output.
 arguments
     outName (1,1) string = "documents.txt"
 end
@@ -14,8 +14,8 @@ for d = documents
     close all
 end
 readme = fileread(fullfile(here, "..", "README.md"));
-block = regexp(readme, '## Quick example\s+```matlab\n(.*?)```', 'tokens', 'once'); %#ok<NASGU> used by evalc below
-txt = txt + "--- README quick example" + newline + string(evalc("runBlock(block{1})"));
+block = regexp(readme, '## Example\s.*?```matlab\n(.*?)```', 'tokens', 'once'); %#ok<NASGU> used by evalc below
+txt = txt + "--- README example" + newline + string(evalc("runBlock(block{1})"));
 fprintf("%s\n", txt);
 writelines(txt, fullfile(here, "outputs", outName));
 end

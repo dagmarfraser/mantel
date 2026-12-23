@@ -31,13 +31,20 @@ function [mantelR, pValue, info] = mantelTest(D1, D2, options)
 %            and Machine Learning Toolbox's pdist).
 %   Method - Name-value, "pearson" (default) | "spearman". Correlation
 %            type applied to the two matrices' lower-triangle vectors.
+%            For Spearman, neighbouring distances (in order of size) that
+%            differ by no more than rounding error, 16*eps of the largest
+%            distance, count as tied, so that r does not depend on the unit
+%            of measurement. If a is that close to b, and b to c, all three
+%            are tied, even if a and c are further apart.
 %   Tail   - Name-value, "both" (default) | "greater" | "less". Which
 %            permuted statistics count as at least as extreme as the
 %            observed one: |r*| >= |r| ("both"), r* >= r ("greater") or
 %            r* <= r ("less"). vegan::mantel() is one-tailed and
 %            corresponds to "greater".
 %   NPerm  - Name-value, default 999. Number of random permutations used
-%            when exact enumeration is not used (see Exact below).
+%            when exact enumeration is not used (see Exact below). They are
+%            drawn from MATLAB's global random stream: call rng(k) first to
+%            get the same p-value again.
 %   Exact  - Name-value, "auto" (default) | "on" | "off". "auto"
 %            enumerates all n! relabellings when n <= 8 (8! = 40320),
 %            and NPerm is then ignored. "on" forces enumeration (hard
@@ -45,6 +52,8 @@ function [mantelR, pValue, info] = mantelTest(D1, D2, options)
 %            permutations. vegan applies a different threshold: with its
 %            default 999 permutations it enumerates only up to n = 6.
 %            The limits of 8 and 10 are our own choice, for run time.
+%            With 3 items, or NPerm below 19, p cannot be 0.05 or less
+%            whatever the data: mantelTest:SmallestPTooLarge warns of this.
 %   CompareR - Name-value logical, default false. If true, also runs R's
 %            vegan::mantel() on the same data. See R DEPENDENCY POLICY.
 %
@@ -53,16 +62,13 @@ function [mantelR, pValue, info] = mantelTest(D1, D2, options)
 %             between the two lower-triangle vectors). NaN if either
 %             matrix is constant off the diagonal (to within rounding):
 %             the correlation is then undefined.
-%   pValue  - Permutation p-value, (nAsExtreme+1)/(nUsed+1), where nAsExtreme counts
-%             permutations at least as extreme as the observed statistic
-%             (see Tail) and nUsed is the number of permutations tested
-%             (n!-1 if exact, NPerm if random). The +1 counts the observed
-%             arrangement itself, as vegan does, so p is never 0 (Phipson &
-%             Smyth, 2010); the false-positive rate is checked in
-%             validation/calibration.m.
-%             A permuted statistic
-%             within sqrt(eps) of the observed one counts as tied, as in
-%             vegan. NaN when mantelR is NaN.
+%   pValue  - Permutation p-value, (nAsExtreme+1)/(nUsed+1). nAsExtreme counts
+%             the permutations at least as extreme as the observed statistic
+%             (see Tail); nUsed is the number tested (n!-1 if exact, NPerm if
+%             random). The +1 counts the observed arrangement itself, as vegan
+%             does, so p is never 0 (Phipson & Smyth, 2010). A permuted
+%             statistic within sqrt(eps) of the observed one counts as tied,
+%             as in vegan. NaN when mantelR is NaN.
 %   info    - Struct with fields:
 %       .n         - Number of items (matrix dimension)
 %       .exact     - Logical, whether exact enumeration was used
@@ -73,34 +79,27 @@ function [mantelR, pValue, info] = mantelTest(D1, D2, options)
 %                    the requested Tail), pValueVeganGreater (vegan's own
 %                    one-tailed p), statisticGap, nPermUsed, message.
 %
-% DEPENDENCY POLICY:
-%   No hard dependency on Statistics and Machine Learning Toolbox.
-%   Pearson correlation uses corrcoef (base MATLAB); Spearman is
-%   implemented via manual average-rank tie handling followed by Pearson
-%   on the ranks (avoiding tiedrank, which needs the Statistics
-%   Toolbox); the "observations" input path computes Euclidean distance
-%   directly (avoiding pdist/squareform, likewise Statistics Toolbox
-%   functions). perms (used for exact enumeration) is base MATLAB.
+% NEEDS:
+%   MATLAB only, no other toolbox. CompareR=true also needs R with vegan. If
+%   either is missing, or the call to R fails, mantelTest warns
+%   (mantelTest:NoR, NoRPackage or RFailed) and returns
+%   rInfo.available=false. Rscript is looked for on the path and in its
+%   usual folders; the environment variable MANTEL_RSCRIPT overrides this.
+%   CompareR is untested on Windows.
 %
-% R DEPENDENCY POLICY:
-%   CompareR defaults to false, so mantelTest has no hard R dependency.
-%   If CompareR=true and R is missing, vegan is missing, or the R call
-%   fails, mantelTest warns (mantelTest:NoR, NoVegan or RFailed) and
-%   returns rInfo.available=false. R's p-value for the requested Tail is
-%   computed from vegan's permuted statistics. The two p-values are equal
-%   only when both sides enumerated all relabellings; otherwise they are
-%   two Monte Carlo estimates. CompareR IS UNTESTED ON WINDOWS.
+% COMPARING WITH R:
+%   R's p-value for the requested Tail is computed from vegan's permuted
+%   statistics. The two p-values are equal only when both sides enumerated
+%   all relabellings; otherwise they are two random estimates. For Spearman,
+%   R is sent the distances after near-equal ones were made equal, because
+%   vegan ties only exactly equal distances. So the comparison does not test
+%   vegan on the raw distances, where its answer can differ. See
+%   doc/WhyValidatedAgainstR.m.
 %
-% VALIDATION:
-%   Tested against vegan::mantel() for the statistic (Pearson and
-%   Spearman) and, where both sides enumerate, for the p-value of each
-%   Tail. Tied data are tested against an exact integer-arithmetic
-%   reference. See validation/ and doc/WhyValidatedAgainstR.m.
-%
-% CHANGED IN 1.1.0:
-%   Versions up to 1.0.1 gave p-values that were too small on tied data
-%   with Method="pearson", returned p = 1/(NPerm+1) for NaN or Inf input,
-%   and returned a number for some constant matrices.
+% WHEN NOT TO USE IT:
+%   Legendre et al. (2015) advise against the Mantel test for questions about
+%   the raw data behind the distances, spatial patterns in particular. Somers
+%   & Jackson (2022) answer part of that criticism.
 %
 % REFERENCES:
 %   Mantel, N. (1967). The detection of disease clustering and a
@@ -118,19 +117,11 @@ function [mantelR, pValue, info] = mantelTest(D1, D2, options)
 %   package version 2.7-5. (Reference implementation for CompareR.)
 %
 % Toolbox: mantel
-% Extracted and generalised from: src/constellationMetrics_v002.m
-% (mantel_local, a private local function; generalised from a narrow
-% 6-scalar-pipeline-value construction to accept arbitrary distance
-% matrices or raw observations, matching the standard textbook Mantel
-% test interface. R-calling logic for CompareR is original to this
-% toolbox, not present in the source.)
-% (PowerLawSimulationPreReg, session 52)
 
 arguments
     D1 (:, :) double {mustBeReal}
     D2 (:, :) double {mustBeReal}
     options.InputType (1, 1) string {mustBeMember(options.InputType, ["distance", "observations"])} = "distance"
-    options.Distance (1, 1) string {mustBeMember(options.Distance, "euclidean")} = "euclidean"
     options.Method (1, 1) string {mustBeMember(options.Method, ["pearson", "spearman"])} = "pearson"
     options.Tail (1, 1) string {mustBeMember(options.Tail, ["both", "greater", "less"])} = "both"
     options.NPerm (1, 1) double {mustBeInteger, mustBePositive} = 999
@@ -160,6 +151,10 @@ if n < 3
 end
 
 lowerMask = tril(true(n), -1);
+if options.Method == "spearman"
+    D1(lowerMask) = mantelJoinTies(D1(lowerMask));
+    D2(lowerMask) = mantelJoinTies(D2(lowerMask));
+end
 % The lower triangle is authoritative: mirroring it means a relabelling
 % only reorders these values, even if the input is asymmetric within the
 % validation tolerance.
@@ -206,6 +201,12 @@ else
     end
 end
 nUsed = size(testPerms, 1);
+
+smallestP = 1 / (nUsed + 1);
+if smallestP > 0.05
+    warning("mantelTest:SmallestPTooLarge", "%s", "With " + nUsed + " permutations the smallest possible " + ...
+        "p-value is " + compose("%.3f", smallestP) + ", so p cannot be 0.05 or less whatever the data.");
+end
 
 % Only D2 is permuted, so for Spearman v1 is ranked once here rather than
 % in every permutation. The ranks are the same either way; this only saves
@@ -284,11 +285,15 @@ if ~all(isfinite(D), "all")
     error("mantelTest:NonFiniteInput", ...
         "%s contains NaN or Inf. Remove or impute incomplete items before calling mantelTest.", name);
 end
-if ~isequal(D, D') && max(abs(D - D'), [], "all") > 1e-9
-    error("mantelTest:NotSymmetric", "%s must be symmetric (within 1e-9 tolerance).", name);
+% Rounding error grows with the distances, so what counts as equal is relative to the largest.
+tolerance = 1e-9 * max(abs(D), [], "all");
+if max(abs(D - D'), [], "all") > tolerance
+    error("mantelTest:NotSymmetric", ...
+        "%s must be symmetric (to within 1e-9 of its largest distance).", name);
 end
-if max(abs(diag(D))) > 1e-9
-    error("mantelTest:NonzeroDiagonal", "%s must have a zero diagonal (within 1e-9 tolerance).", name);
+if max(abs(diag(D))) > tolerance
+    error("mantelTest:NonzeroDiagonal", ...
+        "%s must have a zero diagonal (to within 1e-9 of its largest distance).", name);
 end
 end
 
@@ -318,9 +323,24 @@ r = zeros(n, 1);
 r(sortIdx) = meanRankPerGroup(groupID);
 end
 
+function joined = mantelJoinTies(v)
+%MANTELJOINTIES Make values equal that differ by no more than rounding error.
+% 0.3 and 0.4 - 0.1 are the same distance, but not the same number.
+[sortedV, order] = sort(v);
+isNewValue = [true; diff(sortedV) > mantelRoundingError(v)];
+distinctValues = sortedV(isNewValue);
+joined = zeros(size(v));
+joined(order) = distinctValues(cumsum(isNewValue));
+end
+
 function tf = mantelIsConstant(v)
 %MANTELISCONSTANT True if the values differ by no more than rounding error.
-tf = max(v) - min(v) <= 16 * eps(max(abs(v)));
+tf = max(v) - min(v) <= mantelRoundingError(v);
+end
+
+function gap = mantelRoundingError(v)
+%MANTELROUNDINGERROR Largest difference between two distances that we put down to rounding.
+gap = 16 * eps(max(abs(v)));
 end
 
 function rInfo = mantelEmptyRInfo(message)
@@ -331,52 +351,11 @@ rInfo = struct("available", false, "statistic", NaN, "pValue", NaN, ...
 end
 
 function rInfo = mantelCompareR(D1, D2, method, tail, nPerm, statMatlab, pMatlab, nUsedMatlab)
-%MANTELCOMPARER Optional R (vegan::mantel) cross-validation panel.
-%   Inlined here (not calling an external file) for self-containment,
-%   same discipline as linCCC's CompareR.
-
-if ispc
-    warning("mantelTest:CompareRUntestedWindows", "%s", ...
-        "CompareR has not been tested on Windows.");
-end
-
-if isempty(mantelWhichRscript())
-    message = "Rscript not found on system path";
-    warning("mantelTest:NoR", "%s", ...
-        "CompareR=true requested but Rscript not found on the system " + ...
-        "path. Returning rInfo.available=false. Install R from " + ...
-        "https://www.r-project.org to enable this comparison.");
-    rInfo = mantelEmptyRInfo(message);
-    return
-end
-
-[veganStatus, ~] = system('Rscript -e "library(vegan)" 2>&1');
-if veganStatus ~= 0
-    warning("mantelTest:NoVegan", "%s", ...
-        "CompareR=true requested and R was found, but the vegan " + ...
-        "package is not installed. Returning rInfo.available=false. " + ...
-        "Install it with: Rscript -e ""install.packages('vegan')""");
-    rInfo = mantelEmptyRInfo("R found but vegan package not installed");
-    return
-end
-
-% A fresh folder per call, so that parallel workers cannot collide.
-workDir = tempname;
-mkdir(workDir);
-removeWorkDir = onCleanup(@() rmdir(workDir, "s"));
-fileD1 = fullfile(workDir, "d1.csv");
-fileD2 = fullfile(workDir, "d2.csv");
-fileResults = fullfile(workDir, "results.csv");
-fileScript = fullfile(workDir, "compute_mantel.R");
-
-mantelWriteFullPrecision(fileD1, D1);
-mantelWriteFullPrecision(fileD2, D2);
-
-rPath = @(f) strrep(char(f), '\', '/');
-rScript = strjoin([ ...
+%MANTELCOMPARER The same test by R's vegan::mantel().
+rScript = [
     "library(vegan)"
-    sprintf("D1 <- as.dist(as.matrix(read.csv(""%s"", header=FALSE)))", rPath(fileD1))
-    sprintf("D2 <- as.dist(as.matrix(read.csv(""%s"", header=FALSE)))", rPath(fileD2))
+    "D1 <- as.dist(as.matrix(read.csv(""d1.csv"", header=FALSE)))"
+    "D2 <- as.dist(as.matrix(read.csv(""d2.csv"", header=FALSE)))"
     sprintf("result <- mantel(D1, D2, method=""%s"", permutations=%d)", method, nPerm)
     "EPS <- sqrt(.Machine$double.eps)"
     "s <- as.numeric(result$statistic)"
@@ -385,56 +364,23 @@ rScript = strjoin([ ...
     "hits <- switch(tail, both = abs(perm) >= abs(s) - EPS, greater = perm >= s - EPS, less = perm <= s + EPS)"
     "p <- (sum(hits) + 1) / (length(perm) + 1)"
     "result_df <- data.frame(statistic = s, pvalue = p, pvalueVeganGreater = result$signif, nperm = length(perm))"
-    sprintf("write.csv(result_df, ""%s"", row.names=FALSE)", rPath(fileResults))
-    ], newline);
-writelines(rScript, fileScript);
-
-try
-    [status, cmdout] = system(sprintf('Rscript "%s" 2>&1', fileScript));
-    if status ~= 0
-        error("mantelTest:RExit", "%s", "R exited with an error: " + strtrim(string(cmdout)));
-    end
-    res = readtable(fileResults);
-    if ~isfinite(res.statistic(1))
-        error("mantelTest:RNoStatistic", "R returned no finite statistic.");
-    end
-    rInfo = mantelEmptyRInfo("");
-    rInfo.available = true;
-    rInfo.statistic = res.statistic(1);
-    rInfo.pValue = res.pvalue(1);
-    rInfo.pValueVeganGreater = res.pvalueVeganGreater(1);
-    rInfo.nPermUsed = res.nperm(1);
-    rInfo.statisticGap = abs(statMatlab - rInfo.statistic);
-    rInfo.message = sprintf( ...
-        "Statistic gap %.2e. p (Tail=%s): MATLAB %.4g from %d permutations, " + ...
-        "R %.4g from %d. They are equal only when both sides enumerated all " + ...
-        "relabellings -- see doc/WhyValidatedAgainstR.m.", ...
-        rInfo.statisticGap, tail, pMatlab, nUsedMatlab, rInfo.pValue, rInfo.nPermUsed);
-catch ME
-    warning("mantelTest:RFailed", "%s", "R call failed: " + string(ME.message));
-    rInfo = mantelEmptyRInfo("R call failed: " + string(ME.message));
+    "write.csv(result_df, ""result.csv"", row.names=FALSE)"
+    ];
+[res, message] = mantel.internal.runRScript(rScript, struct("d1", D1, "d2", D2), "vegan", ...
+    "mantelTest", "MANTEL_RSCRIPT");
+rInfo = mantelEmptyRInfo(message);
+if isempty(res)
+    return
 end
-
-end
-
-function mantelWriteFullPrecision(file, D)
-%MANTELWRITEFULLPRECISION CSV with 17 significant digits, so R sees the same ties.
-n = size(D, 2);
-fid = fopen(file, "w");
-fprintf(fid, [repmat('%.17g,', 1, n - 1) '%.17g\n'], D.');
-fclose(fid);
-end
-
-function p = mantelWhichRscript()
-%MANTELWHICHRSCRIPT Locate Rscript on the system path.
-if ispc
-    [status, out] = system('where Rscript 2>&1');
-else
-    [status, out] = system('which Rscript 2>&1');
-end
-if status == 0 && ~isempty(strtrim(out))
-    p = strtrim(out);
-else
-    p = '';
-end
+rInfo.available = true;
+rInfo.statistic = res.statistic(1);
+rInfo.pValue = res.pvalue(1);
+rInfo.pValueVeganGreater = res.pvalueVeganGreater(1);
+rInfo.nPermUsed = res.nperm(1);
+rInfo.statisticGap = abs(statMatlab - rInfo.statistic);
+rInfo.message = sprintf( ...
+    "Statistic gap %.2e. p (Tail=%s): MATLAB %.4g from %d permutations, " + ...
+    "R %.4g from %d. They are equal only when both sides enumerated all " + ...
+    "relabellings -- see doc/WhyValidatedAgainstR.m.", ...
+    rInfo.statisticGap, tail, pMatlab, nUsedMatlab, rInfo.pValue, rInfo.nPermUsed);
 end

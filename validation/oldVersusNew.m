@@ -1,6 +1,6 @@
 function oldVersusNew(oldFile, outName)
 %OLDVERSUSNEW The v1.0.1 defects, shown on v1.0.1 and on the current code.
-%   oldVersusNew(oldFile) runs three checks on mantelTest as released in
+%   oldVersusNew(oldFile) runs four checks on mantelTest as released in
 %   v1.0.1 and on the current toolbox, and saves the lines it prints in
 %   validation/outputs. oldFile is mantelTest.m from v1.0.1 (commit 905e569),
 %   written out from the shell beforehand (git is not run from MATLAB):
@@ -10,6 +10,7 @@ function oldVersusNew(oldFile, outName)
 %   Seeds: each check sets its own fixed rng seed (5, then 1, with the
 %   twister generator) so that both versions see the same input. The
 %   result is a count of differences, not an estimate, so one seed is used.
+%   The fourth check has no random numbers. The fault it shows was still in v1.1.0.
 arguments
     oldFile (1,1) string {mustBeFile}
     outName (1,1) string = "oldVersusNew.txt"
@@ -36,6 +37,7 @@ for v = 1:numel(versions)
     lines = [lines; checkTiedData()]; %#ok<AGROW>
     lines = [lines; checkNonFiniteInput()]; %#ok<AGROW>
     lines = [lines; checkConstantMatrices()]; %#ok<AGROW>
+    lines = [lines; checkUnitOfMeasurement()]; %#ok<AGROW>
     rmpath(folders(v));
 end
 disp(lines);
@@ -129,4 +131,12 @@ for value = [0.1 0.3 1/3 0.7 2.2]
     end
 end
 line = sprintf("constant matrices: %d of %d returned a number", nReturned, nCases);
+end
+
+function line = checkUnitOfMeasurement()
+% Spearman must not depend on the unit. In x/10 some equal distances differ by rounding error.
+x = (0:9).';
+y = [0.3 1.9 1.2 3.8 3.1 6.0 5.2 7.7 7.9 9.4].';
+spearman = @(v) mantelTest(v, y, InputType="observations", Method="spearman", NPerm=19);
+line = sprintf("Spearman r with x, x*0.1 and x/10: %.6f %.6f %.6f", spearman(x), spearman(x*0.1), spearman(x/10));
 end

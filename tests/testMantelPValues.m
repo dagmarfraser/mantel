@@ -13,9 +13,13 @@ classdef testMantelPValues < matlab.unittest.TestCase
 
     methods (TestClassSetup)
         function addToolboxPath(testCase)
+            % release/installCheck runs a copy of this file with no toolbox folder beside it. The
+            % installed toolbox is then the one tested.
             toolboxDir = fullfile(fileparts(mfilename("fullpath")), "..", "toolbox");
-            addpath(toolboxDir);
-            testCase.addTeardown(@() rmpath(toolboxDir));
+            if isfolder(toolboxDir)
+                testCase.applyFixture(matlab.unittest.fixtures.PathFixture(toolboxDir));
+            end
+            testCase.assertNotEmpty(which("mantelTest"), "The mantel toolbox is not on the path.");
         end
     end
 
@@ -159,6 +163,69 @@ classdef testMantelPValues < matlab.unittest.TestCase
             testCase.verifyEqual(r, 1, "AbsTol", 1e-4);
         end
 
+        function testSpearmanDoesNotDependOnTheUnit(testCase)
+            % 0.3 - 0.2 and 0.2 - 0.1 are the same distance, but not the same number.
+            x = (0:9).';
+            tenY = [3 19 12 38 31 60 52 77 79 94].';
+            rWhole = mantelTest(x, tenY, InputType="observations", Method="spearman", NPerm=19);
+            [rWholeRef, ~] = floatReference(abs(x - x.'), abs(tenY - tenY.'), 1:10, "spearman", "both");
+            testCase.verifyEqual(rWhole, rWholeRef, "AbsTol", 1e-12);
+            for scaledX = {x, x*0.1, x/10, x*1e6, x/3}
+                for scaledY = {tenY, tenY/10, tenY*0.1}
+                    rng(1);
+                    r1 = mantelTest(scaledX{1}, scaledY{1}, InputType="observations", Method="spearman", NPerm=99);
+                    r2 = mantelTest(scaledY{1}, scaledX{1}, InputType="observations", Method="spearman", NPerm=99);
+                    testCase.verifyEqual([r1 r2], [rWhole rWhole], "AbsTol", 1e-12);
+                end
+            end
+        end
+
+        function testSpearmanPValueDoesNotDependOnTheUnit(testCase, tail)
+            % All relabellings of six items, so the p-value has no random part.
+            x = [0 1 2 3 5 8].';
+            y = [3 1 4 2 6 9].';
+            [~, pWhole] = mantelTest(x, y, InputType="observations", Method="spearman", Tail=tail);
+            for scale = [0.1 1/3 0.7]
+                [~, p] = mantelTest(x*scale, y*scale, InputType="observations", Method="spearman", Tail=tail);
+                testCase.verifyEqual(p, pWhole, "AbsTol", 1e-12);
+            end
+        end
+
+        function testChainOfNearlyEqualDistancesIsTied(testCase)
+            % The tolerance here is 16*eps(5) = 1.4e-14. The ends of the chain are 2e-14 apart.
+            other = squareMatrix([1 2 3 4 5 6]);
+            spearman = @(v) mantelTest(squareMatrix(v), other, Method="spearman");
+            testCase.verifyEqual(spearman([1 1+1e-14 1+2e-14 2 3 5]), spearman([1 1 1 2 3 5]), "AbsTol", 1e-12);
+            testCase.verifyEqual(spearman([1 4 1+2e-14 2 3 5]), spearman([1 4 1.1 2 3 5]), "AbsTol", 1e-12, ...
+                "Without the middle value the ends are not tied");
+        end
+
+        function testSymmetryIsJudgedAgainstTheLargestDistance(testCase)
+            x = (1:6).';
+            D = abs(x - x.');
+            for scale = [1e-12 1 1e12]
+                small = scale*D;
+                small(1, 2) = small(1, 2)*(1 + 1e-12);
+                testCase.verifyEqual(mantelTest(small, D), 1, "AbsTol", 1e-9);
+                skew = scale*D;
+                skew(1, 2) = skew(1, 2)*1.01;
+                testCase.verifyError(@() mantelTest(skew, D), "mantelTest:NotSymmetric");
+                diagonal = scale*D;
+                diagonal(2, 2) = 0.01*scale;
+                testCase.verifyError(@() mantelTest(D, diagonal), "mantelTest:NonzeroDiagonal");
+            end
+        end
+
+        function testWarnsWhenPCannotBeSmall(testCase)
+            id = "mantelTest:SmallestPTooLarge";
+            x = (1:12).';
+            D = abs(x - x.');
+            testCase.verifyWarning(@() mantelTest(D(1:3, 1:3), D(1:3, 1:3)), id);
+            testCase.verifyWarningFree(@() mantelTest(D(1:4, 1:4), D(1:4, 1:4)));
+            testCase.verifyWarning(@() mantelTest(D, D, NPerm=18), id);
+            testCase.verifyWarningFree(@() mantelTest(D, D, NPerm=19));
+        end
+
         function testObservationsUseEuclideanDistance(testCase)
             rng(4, "twister");
             X = randn(7, 3);
@@ -195,9 +262,9 @@ classdef testMantelPValues < matlab.unittest.TestCase
         end
 
         function testStatisticGapIsComputedFromRResult(testCase)
-            % Fake R returns statistic 0.5 and p 0.25 into the file the script names.
-            body = "f=$(sed -n 's/^write.csv(result_df, ""\([^""]*\)"".*/\1/p' ""$1"")" + newline + ...
-                "printf 'statistic,pvalue,pvalueVeganGreater,nperm\n0.5,0.25,0.25,123\n' > ""$f""";
+            % Fake R leaves statistic 0.5 and p 0.25 in the folder of the script it is given.
+            body = "printf 'statistic,pvalue,pvalueVeganGreater,nperm\n0.5,0.25,0.25,123\n' " + ...
+                "> ""$(dirname ""$1"")/result.csv""";
             testCase.useFakeRscript(body);
             x = (1:6).';
             D = abs(x - x.');
@@ -209,13 +276,16 @@ classdef testMantelPValues < matlab.unittest.TestCase
         end
 
         function testLiveRPValueMatchesForEveryTail(testCase, method, tail)
-            [status, ~] = system("Rscript -e ""library(vegan)"" 2>&1");
-            testCase.assumeEqual(status, 0, "Rscript with vegan not available.");
-            % n = 6: both sides enumerate all relabellings. Tied and untied data.
+            source = "write.csv(data.frame(found = 1), ""result.csv"")";
+            found = mantel.internal.runRScript(source, struct(), "vegan", "mantelTest", "MANTEL_RSCRIPT");
+            testCase.assumeNotEmpty(found, "R with vegan is not installed.");
+            % n = 6: both sides enumerate all relabellings. Tied and untied data;
+            % the last pair has distances that are equal but for rounding error.
             x = [1 1 2 3 3 5].';
             y = [5 4 4 2 1 1].';
             cases = {abs(x - x.'), abs(y - y.'); ...
-                abs(sqrt(x) - sqrt(x.') + 0), abs(y.^1.3 - (y.').^1.3)};
+                abs(sqrt(x) - sqrt(x.') + 0), abs(y.^1.3 - (y.').^1.3); ...
+                abs(x - x.')/10, abs(y/10 - y.'/10)};
             for k = 1:size(cases, 1)
                 [r, p, info] = mantelTest(cases{k, 1}, cases{k, 2}, Method=method, Tail=tail, CompareR=true);
                 testCase.assertTrue(info.rInfo.available, info.rInfo.message);
@@ -243,12 +313,9 @@ classdef testMantelPValues < matlab.unittest.TestCase
             testCase.assumeFalse(ispc, "Fake Rscript is a shell script.");
             fixture = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
             f = fullfile(fixture.Folder, "Rscript");
-            % "-e library(vegan)" succeeds; running a script file executes body.
-            writelines(["#!/bin/sh"; "[ ""$1"" = ""-e"" ] && exit 0"; body], f);
+            writelines(["#!/bin/sh"; body], f);
             fileattrib(f, "+x");
-            originalPath = getenv("PATH");
-            testCase.addTeardown(@() setenv("PATH", originalPath));
-            setenv("PATH", fixture.Folder + ":" + originalPath);
+            testCase.applyFixture(matlab.unittest.fixtures.EnvironmentVariableFixture("MANTEL_RSCRIPT", f));
         end
     end
 end
@@ -311,6 +378,13 @@ switch tail
         error("testMantelPValues:tail", "Unknown tail %s.", tail);
 end
 p = (sum(hits) + 1) / (numel(T) + 1);
+end
+
+function D = squareMatrix(v)
+% The symmetric matrix of four items whose lower triangle, read by columns, is v.
+D = zeros(4);
+D(tril(true(4), -1)) = v;
+D = D + D.';
 end
 
 function s = correlationAfterRelabelling(a, B, M, q, method)

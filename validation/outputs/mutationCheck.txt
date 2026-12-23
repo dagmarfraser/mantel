@@ -1,7 +1,7 @@
 one-sided under Tail=both          caught   failed 4, incomplete 0
 lower tail under Tail=both         caught   failed 8, incomplete 0
 strict > (equivalent: tolerance)   SURVIVED failed 0, incomplete 0
-no tie tolerance                   caught   failed 8, incomplete 0
+no tie tolerance                   caught   failed 9, incomplete 0
 tie tolerance 0.01                 caught   failed 6, incomplete 0
 greater: tolerance sign            caught   failed 5, incomplete 0
 less: tolerance sign               caught   failed 4, incomplete 0
@@ -15,29 +15,40 @@ identity kept in exact set         caught   failed 18, incomplete 0
 random perms all identity          caught   failed 9, incomplete 0
 random perms half the items        caught   failed 9, incomplete 0
 rows only permuted                 caught   failed 19, incomplete 0
-entries shuffled, not labels       caught   failed 19, incomplete 0
-diagonal in vector                 caught   failed 22, incomplete 0
+entries shuffled, not labels       caught   failed 22, incomplete 0
+diagonal in vector                 caught   failed 24, incomplete 0
 Spearman: D2 perms not ranked      caught   failed 6, incomplete 0
 Spearman: D1 not ranked in loop    caught   failed 4, incomplete 0
-Method ignored                     caught   failed 8, incomplete 0
-ties get minimum rank              caught   failed 5, incomplete 0
-ties unaveraged                    caught   failed 5, incomplete 0
-squared Euclidean                  caught   failed 3, incomplete 0
-Manhattan                          caught   failed 1, incomplete 0
+Method ignored                     caught   failed 11, incomplete 0
+ties get minimum rank              caught   failed 7, incomplete 0
+ties unaveraged                    caught   failed 7, incomplete 0
+squared Euclidean                  caught   failed 4, incomplete 0
+Manhattan                          caught   failed 2, incomplete 0
 auto cap 8 to 9                    caught   failed 1, incomplete 0
 hard limit 10 to 12                caught   failed 1, incomplete 0
-NPerm ignored                      caught   failed 11, incomplete 0
+NPerm ignored                      caught   failed 12, incomplete 0
 NPerm default 99                   caught   failed 7, incomplete 0
-symmetry check removed             caught   failed 1, incomplete 0
+symmetry check removed             caught   failed 2, incomplete 0
 finite check removed               caught   failed 2, incomplete 0
 finite check: NaN only             caught   failed 2, incomplete 0
 constant check on D1 only          caught   failed 2, incomplete 0
 constant check on D2 only          caught   failed 2, incomplete 0
 constant check exact only          caught   failed 2, incomplete 0
 constant check too loose           caught   failed 1, incomplete 0
-R failure reported available       caught   failed 1, incomplete 0
+near-equal distances not tied      caught   failed 5, incomplete 0
+rounding error not relative        caught   failed 1, incomplete 0
+rounding error too large           caught   failed 2, incomplete 0
+ties joined in D1 only             caught   failed 4, incomplete 0
+ties joined in D2 only             caught   failed 5, incomplete 0
+symmetry tolerance not relative    caught   failed 1, incomplete 1
+diagonal check removed             caught   failed 2, incomplete 0
+small-p warning: limit 0.01        caught   failed 1, incomplete 0
+small-p warning: >= 0.05           caught   failed 1, incomplete 0
+small-p warning removed            caught   failed 1, incomplete 0
+R failure reported available       caught   failed 2, incomplete 0
 R gap forced zero                  caught   failed 1, incomplete 0
 R ignores method                   caught   failed 5, incomplete 0
 R p ignores tail                   caught   failed 2, incomplete 0
 R nperm not returned               caught   failed 1, incomplete 0
-42 mutants, 1 survived
+52 mutants, 1 survived
+(run in two parts, 18 and 34 mutants, on the same mantelTest.m and tests)

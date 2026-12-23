@@ -2,7 +2,7 @@ function installCheck(version)
 %INSTALLCHECK Install the built .mltbx, test the installed copy, uninstall.
 %   Refuses to run if the toolbox is already installed.
 arguments
-    version (1,1) string = "1.1.0"
+    version (1,1) string = "2.0.0"
 end
 root = fileparts(fileparts(mfilename("fullpath")));
 guid = "a7eff1ab-1404-4275-83e0-2b1d86647c4a";
@@ -19,7 +19,8 @@ cd(tempdir)
 info = matlab.addons.toolbox.installToolbox(fullfile(root, "release", "Mantel Test Toolbox.mltbx"));
 uninstall = onCleanup(@() matlab.addons.toolbox.uninstallToolbox(info));
 assert(string(info.Version) == version && string(info.Guid) == guid);
-assert(~startsWith(string(which("mantelTest")), root), "development copy on path");
+copies = string(which("mantelTest", "-all"));
+assert(isscalar(copies) && ~startsWith(copies, root), "Another copy is on the path: " + join(copies, ", "));
 fprintf("installed %s %s, resolves outside the repository\n", info.Name, info.Version);
 
 % Smoke tests on the installed copy.
@@ -35,21 +36,22 @@ catch err
 end
 assert(errorId == "mantelTest:NonFiniteInput");
 
-% The two test files that do not read the repository, run against the installed copy.
+% The test files that do not read the repository, run against the installed copy.
 testFolder = string(tempname);
 mkdir(fullfile(testFolder, "tests"));
+removeTests = onCleanup(@() rmdir(testFolder, "s"));
 copyfile(fullfile(root, "tests", "testMantelTest.m"), fullfile(testFolder, "tests"));
 copyfile(fullfile(root, "tests", "testMantelPValues.m"), fullfile(testFolder, "tests"));
+copyfile(fullfile(root, "tests", "testRHelpers.m"), fullfile(testFolder, "tests"));
 % testFunctionNeedsOnlyBaseMATLAB reads the toolbox folder by path, so it stays out of this run.
 suite = matlab.unittest.TestSuite.fromFolder(fullfile(testFolder, "tests"));
 suite = suite(~contains({suite.Name}, "testFunctionNeedsOnlyBaseMATLAB"));
 results = run(suite);
 fprintf("INSTALLED TESTS pass %d fail %d incomplete %d of %d\n", sum([results.Passed]), ...
     sum([results.Failed]), sum([results.Incomplete]), numel(results));
-assert(~any([results.Failed]));
-rmdir(testFolder, "s");
+assert(~any([results.Failed]) && any([results.Passed]));
 
-clear uninstall
+clear removeTests uninstall
 installed = matlab.addons.toolbox.installedToolboxes;
 assert(isempty(installed) || ~any(string({installed.Guid}) == guid));
 fprintf("uninstalled; environment as found\n");

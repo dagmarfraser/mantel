@@ -42,7 +42,29 @@ fprintf("\nMATLAB p (Exact=off, 999 random permutations): %.9f\n", pValueRandom)
 fprintf("Exact used: %d, nPermUsed: %d\n", infoRandom.exact, infoRandom.nPermUsed);
 %%
 %[text] ## Ties
-%[text] With tied distances (integer data, group-membership matrices) many relabellings give exactly the observed statistic, but floating-point arithmetic can return it a few units in the last place lower. Both functions therefore treat a permuted statistic within sqrt(eps) of the observed one as tied. `mantelTest` up to version 1.0.1 did not, and its Pearson p-values on tied data were too small.
+%[text] With tied distances (integer data, group-membership matrices) many relabellings give exactly the observed statistic, but floating-point arithmetic can return it a few units in the last place lower. Both functions therefore treat a permuted statistic within sqrt(eps) of the observed one as tied.
+%[text] ## Finding 4: rounding error can hide ties from Spearman
+%[text] Ten items at x = 0, 1, ..., 9 have many equal distances. Written as x/10, some of those distances differ in the last binary digit: 0.3 - 0.2 is not quite 0.2 - 0.1. `mantelTest` counts such distances as tied, so the unit doesn't matter. `vegan` ties only exactly equal distances:
+x = (0:9)';
+y = [0.3 1.9 1.2 3.8 3.1 6.0 5.2 7.7 7.9 9.4]';
+distances = @(v) abs(v - v');
+rUnit = mantelTest(distances(x), distances(y), Method="spearman");
+rTenth = mantelTest(distances(x/10), distances(y), Method="spearman");
+fprintf("\nmantelTest, Spearman: r = %.4f with x, %.4f with x/10\n", rUnit, rTenth);
+
+rawInVegan = [
+    "library(vegan)"
+    "asDistance <- function(file) as.dist(as.matrix(read.csv(file, header = FALSE)))"
+    "r <- function(file) mantel(asDistance(file), asDistance('y.csv'), method = 'spearman')$statistic"
+    "write.csv(data.frame(unit = r('x.csv'), tenth = r('tenth.csv')), 'result.csv', row.names = FALSE)"
+    ];
+inputs = struct("x", distances(x), "tenth", distances(x/10), "y", distances(y));
+raw = mantel.internal.runRScript(rawInVegan, inputs, "vegan", "mantelTest", "MANTEL_RSCRIPT");
+if ~isempty(raw)
+    fprintf("vegan, Spearman:      r = %.4f with x, %.4f with x/10\n", raw.unit, raw.tenth);
+end
+%%
+%[text] For this reason `CompareR=true` with `Method="spearman"` sends R the distances after near-equal ones were made equal. The comparison then tests the ranking, the correlation and the permutations, but not what `vegan` would say about the raw distances.
 %[text] ## Practical advice
 %[text] - At n\<=8 keep `Exact="auto"`.
 %[text] - At larger n the smallest attainable p is 1/(NPerm+1). Increase `NPerm` if p-values near your threshold matter. \

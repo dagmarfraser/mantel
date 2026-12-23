@@ -2,10 +2,40 @@
 
 `mantel` follows semantic versioning.
 
-## Unreleased
+## v2.0.0 -- 2026-12-23
+
+### Fixed
+
+- **Spearman on tied data.** Distances that are equal except for rounding error were ranked as different, so r could
+  change with the unit of measurement. For ten items at x = 0, 1, ..., 9, against the y values in
+  `validation/oldVersusNew.m`, r was 0.8759 with x and 0.8458 with x/10; it is now 0.8743 with both. Neighbouring
+  distances that differ by no more than 16*eps of the largest now count as tied, and p-values follow. **Results with
+  `Method="spearman"` can change where distances are tied but not exactly equal.** Whole-number and 0/1 distances, data
+  without ties, and Pearson results stay the same. `vegan` has the same behaviour as before, so `CompareR=true` sends R
+  the distances after near-equal ones were made equal.
+- A matrix must be symmetric, with a zero diagonal, to within 1e-9 of its largest distance. The limit was 1e-9 in the
+  data's own unit, too strict for large distances and too loose for very small ones.
+
+### Added
+
+- A warning, `mantelTest:SmallestPTooLarge`, when p cannot be 0.05 or less whatever the data: with 3 items, or with
+  `NPerm` below 19.
+- `CompareR` finds R when MATLAB was opened from the macOS Dock. It uses three helper functions shared by our toolboxes
+  (`toolbox/+mantel/+internal`). The environment variable `MANTEL_RSCRIPT` can name another Rscript.
+- README: an example with its output, and a picture (`images/makeReadmeFigure.m`).
+
+### Removed
+
+- The option `Distance`, which had one possible value.
 
 ### Changed
 
+- Warning names: `mantelTest:NoVegan` is now `mantelTest:NoRPackage`, and `mantelTest:CompareRUntestedWindows` is now
+  `mantelTest:RUntestedWindows`.
+- Help: random permutations come from MATLAB's global random stream; why Legendre et al. and Somers & Jackson are cited.
+  Moved here from the help: `mantelTest` grew out of `mantel_local`, a local function of
+  `src/constellationMetrics_v002.m` in PowerLawSimulationPreReg, and `CompareR` was new in this toolbox. What changed in
+  1.1.0 is under v1.1.0 below.
 - Files in `release/` and `validation/` have plain names, edited in place; git keeps earlier versions. Old names, as
   used up to v1.1.0: `release/buildToolbox_v001.m`, `release/installCheck_v001.m`, `validation/calibration_v001.m`,
   `mutationCheck_v001.m`, `oldVersusNew_v001.m`, `runDocs_v001.m`, `runSuite_v001.m`, `veganReference_v001.m` (now

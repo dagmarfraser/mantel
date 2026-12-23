@@ -18,6 +18,13 @@ testMantelPValues/testNonFiniteInputErrors(method=spearman)                     
 testMantelPValues/testConstantMatrixIsDegenerate(method=pearson)                           1 0 0
 testMantelPValues/testConstantMatrixIsDegenerate(method=spearman)                          1 0 0
 testMantelPValues/testSmallButRealSpreadIsNotDegenerate                                    1 0 0
+testMantelPValues/testSpearmanDoesNotDependOnTheUnit                                       1 0 0
+testMantelPValues/testSpearmanPValueDoesNotDependOnTheUnit(tail=both)                      1 0 0
+testMantelPValues/testSpearmanPValueDoesNotDependOnTheUnit(tail=greater)                   1 0 0
+testMantelPValues/testSpearmanPValueDoesNotDependOnTheUnit(tail=less)                      1 0 0
+testMantelPValues/testChainOfNearlyEqualDistancesIsTied                                    1 0 0
+testMantelPValues/testSymmetryIsJudgedAgainstTheLargestDistance                            1 0 0
+testMantelPValues/testWarnsWhenPCannotBeSmall                                              1 0 0
 testMantelPValues/testObservationsUseEuclideanDistance                                     1 0 0
 testMantelPValues/testDefaultNPermIs999                                                    1 0 0
 testMantelPValues/testRFailureReportsUnavailable                                           1 0 0
@@ -44,5 +51,17 @@ testMantelTest/testCompareRDegradesGracefullyWhenRscriptUnavailable             
 testMantelTest/testSpearmanTiesMatchesRAverageRank                                         0 0 1
 testMantelTest/testSpearmanTiesMatchesRAtModerateScale                                     0 0 1
 testMantelTest/testNoStatsToolboxDependencyClaimsAreActuallyTrue                           1 0 0
+testRHelpers/testFindSearchesThePathFirst                                                  1 0 0
+testRHelpers/testFindOnWindows                                                             1 0 0
+testRHelpers/testFindTakesTheOverrideOrFails                                               1 0 0
+testRHelpers/testCommandQuotesPaths                                                        1 0 0
+testRHelpers/testRunPassesNumbersBothWays                                                  1 0 0
+testRHelpers/testRunReadsAColumnOfNAAsNaN                                                  1 0 0
+testRHelpers/testRunLeavesNothingBehind                                                    1 0 0
+testRHelpers/testNoR                                                                       1 0 0
+testRHelpers/testMissingPackage                                                            1 0 0
+testRHelpers/testRStops                                                                    1 0 0
+testRHelpers/testNoResultFile                                                              1 0 0
+testRHelpers/testWindowsWarning                                                            1 0 0
 testToolboxSelfContained/testCoreFunctionWorksWithOnlyToolboxOnPath                        1 0 0
-PASS 36  FAIL 0  INCOMPLETE 9  of 45
+PASS 55  FAIL 0  INCOMPLETE 9  of 64

@@ -25,6 +25,9 @@ vegan one-tailed p = 1.0000
 MATLAB p (Exact=off, 999 random permutations): 0.001000000
 Exact used: 0, nPermUsed: 999
 
+mantelTest, Spearman: r = 0.8743 with x, 0.8743 with x/10
+vegan, Spearman:      r = 0.8759 with x, 0.8468 with x/10
+
 --- examples/IsolationByDistanceWorkedExample.m
 n = 12 populations
 Exact enumeration used: 0 (12! = 479001600 permutations -- intractable, correctly falls back)
@@ -36,5 +39,5 @@ Null case: Mantel r = -0.0263, p = 0.8070
 Example reportable sentence:
 "Genetic distance was significantly correlated with geographic distance (Mantel r = 0.961, p = 0.001, 999 permutations, n = 12 populations)."
 
---- README quick example
-Mantel r = 0.982, p = 0.333 (n=3, exact=1)
+--- README example
+r = 0.60, p = 0.037, from all 719 other ways to match the sites
